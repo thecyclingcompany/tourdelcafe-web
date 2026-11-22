@@ -115,9 +115,9 @@ document.addEventListener('DOMContentLoaded', () => {
   });
 
   // ==========================================
-  // COUNTDOWN TIMER (FEBRERO 18, 2027)
+  // COUNTDOWN TIMER (FEBRERO 11, 2027)
   // ==========================================
-  const targetDate = new Date('February 18, 2027 08:00:00').getTime();
+  const targetDate = new Date('February 11, 2027 08:00:00').getTime();
   const countdownWidget = document.querySelector('.countdown-widget');
 
   if (countdownWidget) {
@@ -256,8 +256,8 @@ document.addEventListener('DOMContentLoaded', () => {
       {
         tag: 'Pilar 02 • El Festival',
         title: 'El Tour del Café',
-        text: 'Más que una carrera ciclista, un festival internacional que combina competencia aficionada (Gran Fondo), ciclismo élite (UCI 2.1), coffee Rides (roadas y cataciones) y muestras comerciales B2B y B2C.',
-        highlight: "Gran Fondo + Carrera UCI 2.1 + Expo & Roaster's Lounge",
+        text: 'Más que una carrera ciclista, un festival internacional que combina competencia aficionada (Gran Fondo), ciclismo profesional, coffee Rides (roadas y cataciones) y muestras comerciales B2B y B2C.',
+        highlight: "Gran Fondo + Carrera Profesional + Expo & Roaster's Lounge",
         img: 'assets/pilar-2-tdc-index.jpg',
         alt: 'Pilar 2: El Primer Festival Global de Ciclismo & Café'
       },
