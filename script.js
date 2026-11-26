@@ -908,10 +908,10 @@ document.addEventListener('DOMContentLoaded', () => {
       const vipPriceEl = document.getElementById('genesis-price-label-vip');
 
       if (standardPriceEl) {
-        standardPriceEl.textContent = 'Próximamente';
+        standardPriceEl.textContent = formatPriceCOP(stage.prices.standard);
       }
       if (vipPriceEl) {
-        vipPriceEl.textContent = 'Próximamente';
+        vipPriceEl.textContent = formatPriceCOP(stage.prices.vip);
       }
     };
 
