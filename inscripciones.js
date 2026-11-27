@@ -281,15 +281,21 @@
   }
 
   function getGenesisStagePrice(stage, optionKey = STATE.genesisOption, edition = STATE.genesisEdition) {
-    const prices = (stage && stage.prices) || {};
+    const activeStage = stage || calculateLocalPricingStage();
+    const prices = (activeStage && activeStage.prices) || {};
+    const isCosecha = activeStage && activeStage.id === 'cosecha';
+
     if (edition === 'arrieros') {
-      return optionKey === 'vip'
-        ? (prices.arrieros_vip || 550000)
-        : (prices.arrieros_standard || prices.standard || 180000);
+      if (optionKey === 'vip') {
+        return prices.arrieros_vip || (isCosecha ? 650000 : 550000);
+      }
+      return prices.arrieros_standard || prices.standard || (isCosecha ? 200000 : 180000);
     }
-    return optionKey === 'vip'
-      ? (prices.origen_vip || prices.vip || 750000)
-      : (prices.origen_standard || prices.standard || 180000);
+
+    if (optionKey === 'vip') {
+      return prices.origen_vip || prices.vip || (isCosecha ? 850000 : 750000);
+    }
+    return prices.origen_standard || prices.standard || (isCosecha ? 200000 : 180000);
   }
 
   function updateStageBanner(stage) {
@@ -367,9 +373,8 @@
       }
     });
 
-    if (STATE.currentStage && STATE.currentStage.prices) {
-      STATE.unitPrice = getGenesisStagePrice(STATE.currentStage, optionKey, STATE.genesisEdition);
-    }
+    const activeStage = STATE.currentStage || calculateLocalPricingStage();
+    STATE.unitPrice = getGenesisStagePrice(activeStage, optionKey, STATE.genesisEdition);
 
     const label = getGenesisExperienceLabel(optionKey, STATE.genesisEdition);
 
@@ -1104,7 +1109,11 @@
     const count = STATE.selectedCategory ? STATE.selectedCategory.participantsCount : 1;
     if (participantsQtyEl) participantsQtyEl.textContent = `${count} Corredor(es)`;
 
-    const unitPrice = STATE.unitPrice || (STATE.genesisOption === 'vip' ? 890000 : 150000);
+    const activeStageForSummary = STATE.currentStage || calculateLocalPricingStage();
+    const unitPrice = isGenesis
+      ? getGenesisStagePrice(activeStageForSummary, STATE.genesisOption, STATE.genesisEdition)
+      : (STATE.unitPrice || 490000);
+    STATE.unitPrice = unitPrice;
     if (unitPriceEl) unitPriceEl.textContent = formatCOP(unitPrice);
 
     // Jersey addon (+ $100.000 COP sólo si es Standard y se activó)
