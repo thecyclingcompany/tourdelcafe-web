@@ -100,15 +100,16 @@
 
             <div class="events-selection-grid">
 
-                <!-- 1. Genesis Coffee Ride (DESHABILITADO) -->
-                <div class="event-card disabled">
+                <!-- 1. Genesis Coffee Ride – El Origen (HABILITADO) -->
+                <div class="event-card" id="event-card-genesis-origen">
                     <div class="event-card-img-wrapper">
-                        <img src="assets/coffee-rides-tdc-index.jpg" alt="Genesis Coffee Ride" class="event-card-img">
-                        <span class="event-card-badge badge-soon">Próximamente</span>
+                        <img src="assets/genesis-quindio-tdc.png" alt="Genesis Coffee Ride – El Origen"
+                            class="event-card-img">
+                        <span class="event-card-badge badge-open">10 al 12 de febrero de 2027</span>
                     </div>
                     <div class="event-card-body">
-                        <span class="event-card-subtitle">Lanzamiento &amp; Oficial • Próximamente</span>
-                        <h3 class="event-card-title">Genesis Coffee Ride</h3>
+                        <span class="event-card-subtitle">Lanzamiento Oficial</span>
+                        <h3 class="event-card-title">Genesis Coffee Ride – El Origen</h3>
                         <p class="event-card-desc">
                             El Genesis Ride es el hito fundacional donde comienza el movimiento del Tour del Café,
                             World´s First Coffee &amp; Cycling Festival. En febrero de 2027, abrimos las puertas del
@@ -120,9 +121,36 @@
                             <span class="meta-chip">☕ World´s First Coffee &amp; Cycling Festival</span>
                             <span class="meta-chip">⭐ Pelotón Exclusivo con Leyendas</span>
                         </div>
-                        <button type="button" class="btn-portal-primary btn-event-action" id="btn-start-coffee-ride" disabled
+                        <button type="button" class="btn-portal-primary btn-event-action" id="btn-start-coffee-ride"
                             style="justify-content: center;">
-                            Próximamente
+                            Inscríbete Ya
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 2. Genesis Coffee Ride – Arrieros (HABILITADO) -->
+                <div class="event-card" id="event-card-genesis-arrieros">
+                    <div class="event-card-img-wrapper">
+                        <img src="assets/genesis-antioquia-web.jpg" alt="Genesis Coffee Ride – Arrieros"
+                            class="event-card-img">
+                        <span class="event-card-badge badge-open">13 y 14 de febrero de 2027</span>
+                    </div>
+                    <div class="event-card-body">
+                        <span class="event-card-subtitle">Lanzamiento Oficial</span>
+                        <h3 class="event-card-title">Genesis Coffee Ride – Arrieros</h3>
+                        <p class="event-card-desc">
+                            Las montañas que forjaron nuestra historia ciclista y cafetera nos esperan. En febrero de
+                            2027, Antioquia abre sus puertas para disfrutar una rodada VIP, catación de cafés de
+                            especialidad y un coffee ride con increíbles invitados especiales del pelotón mundial.
+                        </p>
+                        <div class="event-card-meta">
+                            <span class="meta-chip">📍 Antioquia, Colombia</span>
+                            <span class="meta-chip">☕ World´s First Coffee &amp; Cycling Festival</span>
+                            <span class="meta-chip">⭐ Pelotón Exclusivo con Leyendas</span>
+                        </div>
+                        <button type="button" class="btn-portal-primary btn-event-action"
+                            id="btn-start-coffee-ride-arrieros" style="justify-content: center;">
+                            Inscríbete Ya
                         </button>
                     </div>
                 </div>
@@ -181,26 +209,27 @@
         </div>
 
         <!-- ==========================================
-             PASO 1 DE 2: SELECCIÓN DE MODALIDAD (GENESIS COFFEE RIDE)
+             PASO 1 DE 2: SELECCIÓN DE MODALIDAD (GENESIS COFFEE RIDE – EL ORIGEN)
              ========================================== -->
         <div class="view-step" id="step-1-genesis">
             <div style="text-align: center; margin-bottom: 24px;">
-                <span class="portal-eyebrow">Paso 1 de 2</span>
+                <span class="portal-eyebrow">Paso 1 de 2: Selección de Modalidad (Genesis Coffee Ride – El Origen)</span>
                 <h2 style="font-family: var(--font-heading); font-size: 28px; font-weight: 800;">
                     Selecciona tu Opción de Registro
                 </h2>
                 <p style="color: var(--text-muted); font-size: 15px;">
-                    Elige el formato en el que deseas vivir la experiencia fundacional del Genesis Coffee Ride.
+                    Elige el formato en el que deseas vivir la experiencia fundacional del Genesis Coffee Ride – El
+                    Origen.
                 </p>
             </div>
 
             <div class="genesis-options-grid">
-                <!-- Opción 1: Inscripción Standard -->
+                <!-- Opción 1: Experiencia Origen Quindío -->
                 <div class="genesis-option-card selected" id="card-opt-standard" data-option="standard">
                     <div class="genesis-option-header">
                         <div>
                             <span class="genesis-option-badge">Modalidad Esencial</span>
-                            <h3 class="genesis-option-title">Inscripción Standard</h3>
+                            <h3 class="genesis-option-title">Experiencia Origen Quindío</h3>
                         </div>
                         <div class="genesis-option-radio"></div>
                     </div>
@@ -225,24 +254,24 @@
                         </ul>
                     </div>
                     <div class="genesis-jersey-note">
-                        💡 <strong>Adición opcional:</strong> Puedes añadir el Jersey Oficial Conmemorativo en el
-                        formulario (+ $100.000 COP).
+                        💡 <strong>Adición opcional:</strong> Puedes añadir la T-Shirt Oficial Conmemorativa en el
+                        formulario (+ $50.000 COP).
                     </div>
                 </div>
 
-                <!-- Opción 2: Experiencia VIP -->
+                <!-- Opción 2: Experiencia VIP Origen Quindío -->
                 <div class="genesis-option-card vip-highlight" id="card-opt-vip" data-option="vip">
                     <div class="vip-glow-pill">⭐ Máxima Exclusividad</div>
                     <div class="genesis-option-header">
                         <div>
                             <span class="genesis-option-badge vip-badge">Experiencia VIP</span>
-                            <h3 class="genesis-option-title">Experiencia VIP</h3>
+                            <h3 class="genesis-option-title">Experiencia VIP Origen Quindío</h3>
                         </div>
                         <div class="genesis-option-radio"></div>
                     </div>
                     <p class="genesis-option-lead">
                         Diseñada para quienes buscan la mejor experiencia, cercanía y hospitalidad en el corazón del
-                        colombia.
+                        Quindío.
                     </p>
                     <div class="genesis-option-price-row">
                         <div class="genesis-price-label">Tarifa Oficial:</div>
@@ -251,23 +280,31 @@
                     <div class="genesis-inclusions-block">
                         <div class="genesis-inclusions-title">Incluye:</div>
                         <ul class="genesis-inclusions-list">
-                            <li><strong>KIT Genesis VIP + Jersey Conmemorativo by Hincapie.</strong></li>
-                            <li><strong>Dos Rodadas:</strong>
+                            <li><strong>KIT GENESIS VIP.</strong></li>
+                            <li><strong>MIERCOLES:</strong> Inmersión cafetera junto a las estrellas. Día Completo.</li>
+                            <li><strong>JUEVES:</strong>
                                 <ul class="genesis-subinclusions-list">
-                                    <li><strong>Sábado:</strong> Rodada VIP junto a las estrellas del ciclismo con
+                                    <li><strong>AM:</strong> Coffee Ride VIP junto a las estrellas del ciclismo con
                                         selección de cafés especiales y maridaje en finca.</li>
-                                    <li><strong>Domingo:</strong> Social Ride.</li>
+                                    <li><strong>PM:</strong> Presentación Tour del Café: Ubicación preferencial en el
+                                        lanzamiento oficial del Tour del Café.</li>
+                                    <li><strong>PM:</strong> Cena de lanzamiento Tour del Café junto a las estrellas.
+                                    </li>
                                 </ul>
                             </li>
-                            <li>Asistencia mecánica neutral.</li>
-                            <li>Seguro de accidentes.</li>
-                            <li>Puntos de hidratación, alimentación en ruta.</li>
-                            <li>Acceso preferencial a la presentación oficial del Tour del Café.</li>
-                            <li>Cena de lanzamiento Tour del Café.</li>
+                            <li><strong>VIERNES:</strong> Genesis Coffee Ride – El Origen.
+                                <ul class="genesis-subinclusions-list">
+                                    <li>Café Especial.</li>
+                                    <li>Asistencia mecánica neutral.</li>
+                                    <li>Acompañamiento y Carro Escoba.</li>
+                                    <li>Seguro contra accidentes.</li>
+                                    <li>Puntos de hidratación, alimentación en ruta.</li>
+                                </ul>
+                            </li>
                         </ul>
                     </div>
                     <div class="genesis-jersey-note vip-note">
-                        ✨ <strong>Jersey Conmemorativo by Hincapie incluido</strong> directamente en tu experiencia.
+                        ✨ <strong>T-Shirt Oficial Conmemorativa incluida</strong> directamente en tu experiencia.
                     </div>
                 </div>
             </div>
@@ -277,6 +314,113 @@
                     ← Cambiar Evento
                 </button>
                 <button type="button" class="btn-portal-primary" id="btn-next-genesis-step1">
+                    Continuar al Formulario →
+                </button>
+            </div>
+        </div>
+
+        <!-- ==========================================
+             PASO 1 DE 2: SELECCIÓN DE MODALIDAD (GENESIS COFFEE RIDE – ARRIEROS)
+             ========================================== -->
+        <div class="view-step" id="step-1-genesis-arrieros">
+            <div style="text-align: center; margin-bottom: 24px;">
+                <span class="portal-eyebrow">Paso 1 de 2: Selección de Modalidad (Genesis Coffee Ride – Arrieros)</span>
+                <h2 style="font-family: var(--font-heading); font-size: 28px; font-weight: 800;">
+                    Selecciona tu Opción de Registro
+                </h2>
+                <p style="color: var(--text-muted); font-size: 15px;">
+                    Elige el formato en el que deseas vivir la experiencia fundacional del Genesis Coffee Ride –
+                    Arrieros.
+                </p>
+            </div>
+
+            <div class="genesis-options-grid">
+                <!-- Opción 1: Experiencia Arrieros Antioquia -->
+                <div class="genesis-option-card selected" id="card-opt-arrieros-standard" data-option="standard">
+                    <div class="genesis-option-header">
+                        <div>
+                            <span class="genesis-option-badge">Modalidad Esencial</span>
+                            <h3 class="genesis-option-title">Experiencia Arrieros Antioquia.</h3>
+                        </div>
+                        <div class="genesis-option-radio"></div>
+                    </div>
+                    <p class="genesis-option-lead">
+                        Vive la esencia del Tour del Café pedaleando en un pelotón selecto junto a nuestros invitados de
+                        honor internacionales.
+                    </p>
+                    <div class="genesis-option-price-row">
+                        <div class="genesis-price-label">Tarifa Oficial:</div>
+                        <div class="genesis-price-val" id="price-arrieros-standard">$ 150.000 COP</div>
+                    </div>
+                    <div class="genesis-inclusions-block">
+                        <div class="genesis-inclusions-title">Incluye:</div>
+                        <ul class="genesis-inclusions-list">
+                            <li>Kit básico.</li>
+                            <li>Rodada junto a las estrellas del ciclismo.</li>
+                            <li>Asistencia mecánica neutral.</li>
+                            <li>Seguro de accidentes.</li>
+                            <li>Puntos de hidratación, alimentación en ruta.</li>
+                            <li>Café de especialidad por Mítico Cycling Coffee.</li>
+                            <li>Acceso a la presentación oficial del Tour del Café.</li>
+                        </ul>
+                    </div>
+                    <div class="genesis-jersey-note">
+                        💡 <strong>Adición opcional:</strong> Puedes añadir la T-Shirt Oficial Conmemorativa en el
+                        formulario (+ $50.000 COP).
+                    </div>
+                </div>
+
+                <!-- Opción 2: Experiencia VIP Arrieros Antioquia -->
+                <div class="genesis-option-card vip-highlight" id="card-opt-arrieros-vip" data-option="vip">
+                    <div class="vip-glow-pill">⭐ Máxima Exclusividad</div>
+                    <div class="genesis-option-header">
+                        <div>
+                            <span class="genesis-option-badge vip-badge">Experiencia VIP</span>
+                            <h3 class="genesis-option-title">Experiencia VIP Arrieros Antioquia</h3>
+                        </div>
+                        <div class="genesis-option-radio"></div>
+                    </div>
+                    <p class="genesis-option-lead">
+                        Diseñada para quienes buscan la mejor experiencia, cercanía y hospitalidad en las montañas de
+                        Antioquia.
+                    </p>
+                    <div class="genesis-option-price-row">
+                        <div class="genesis-price-label">Tarifa Oficial:</div>
+                        <div class="genesis-price-val" id="price-arrieros-vip">$ 890.000 COP</div>
+                    </div>
+                    <div class="genesis-inclusions-block">
+                        <div class="genesis-inclusions-title">Incluye:</div>
+                        <ul class="genesis-inclusions-list">
+                            <li><strong>KIT GENESIS VIP.</strong></li>
+                            <li><strong>Dos Rodadas:</strong>
+                                <ul class="genesis-subinclusions-list">
+                                    <li><strong>SÁBADO:</strong>
+                                        <ul class="genesis-subinclusions-list">
+                                            <li><strong>AM:</strong> Coffee Ride VIP junto a las estrellas del ciclismo
+                                                con selección de cafés especiales y maridaje.</li>
+                                        </ul>
+                                    </li>
+                                    <li><strong>DOMINGO:</strong> Genesis Coffee Ride – Arrieros.</li>
+                                </ul>
+                            </li>
+                            <li>Café Especial.</li>
+                            <li>Asistencia mecánica neutral.</li>
+                            <li>Acompañamiento y Carro Escoba.</li>
+                            <li>Seguro contra accidentes.</li>
+                            <li>Puntos de hidratación, alimentación en ruta.</li>
+                        </ul>
+                    </div>
+                    <div class="genesis-jersey-note vip-note">
+                        ✨ <strong>T-Shirt Oficial Conmemorativa incluida</strong> directamente en tu experiencia.
+                    </div>
+                </div>
+            </div>
+
+            <div class="step-navigation-bar">
+                <button type="button" class="btn-portal-secondary" id="btn-back-arrieros-step1">
+                    ← Cambiar Evento
+                </button>
+                <button type="button" class="btn-portal-primary" id="btn-next-arrieros-step1">
                     Continuar al Formulario →
                 </button>
             </div>
@@ -442,9 +586,9 @@
                     </div>
 
                     <div class="summary-row" id="row-jersey-addon" style="display: none;">
-                        <span class="summary-label">Jersey Oficial:</span>
+                        <span class="summary-label">T-Shirt Oficial:</span>
                         <span class="summary-val" id="summary-jersey-addon-val"
-                            style="color: var(--color-accent-light); font-weight: 700;">+ $ 100.000 COP</span>
+                            style="color: var(--color-accent-light); font-weight: 700;">+ $ 50.000 COP</span>
                     </div>
 
                     <div class="summary-row" id="row-team-name" style="display: none;">

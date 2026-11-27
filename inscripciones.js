@@ -15,14 +15,15 @@
   const STATE = {
     currentStep: 0, // 0: Evento, 1: Opción Genesis (Paso 1 de 2), 2: Registro & Pago (Paso 2 de 2)
     selectedEvent: 'genesis-coffee-ride',
+    genesisEdition: 'origen', // 'origen' | 'arrieros'
     genesisOption: 'standard', // 'standard' | 'vip'
-    includeJersey: false, // Adición opcional para Standard (+ $100.000 COP)
+    includeJersey: false, // Adición opcional para Standard (+ $50.000 COP T-Shirt)
     jerseySize: '',
-    jerseyPrice: 100000,
+    jerseyPrice: 50000,
     selectedRoute: 'standard',
     selectedCategory: {
       id: 'genesis-standard',
-      name: 'Inscripción Standard',
+      name: 'Experiencia Origen Quindío',
       participantsCount: 1,
       rule: 'Edad mínima 18 años cumplidos al 31/Dic/2027.'
     },
@@ -290,11 +291,15 @@
     // Tarifa por Corredor a Partir de (tarifa correspondiente a la opción Standard)
     if (priceEl) priceEl.textContent = formatCOP(standardPrice);
 
-    // Actualizar precios en las tarjetas de opción Genesis
+    // Actualizar precios en las tarjetas de opción Genesis (El Origen y Arrieros)
     const priceStandardEl = document.getElementById('price-genesis-standard');
     const priceVipEl = document.getElementById('price-genesis-vip');
+    const priceArrierosStandardEl = document.getElementById('price-arrieros-standard');
+    const priceArrierosVipEl = document.getElementById('price-arrieros-vip');
     if (priceStandardEl) priceStandardEl.textContent = formatCOP(standardPrice);
     if (priceVipEl) priceVipEl.textContent = formatCOP(vipPrice);
+    if (priceArrierosStandardEl) priceArrierosStandardEl.textContent = formatCOP(standardPrice);
+    if (priceArrierosVipEl) priceArrierosVipEl.textContent = formatCOP(vipPrice);
 
     updateSummary();
   }
@@ -305,40 +310,57 @@
   // ==========================================
   // SELECCIÓN DE MODALIDAD GENESIS COFFEE RIDE
   // ==========================================
+  function getGenesisExperienceLabel(optionKey = STATE.genesisOption, edition = STATE.genesisEdition) {
+    if (edition === 'arrieros') {
+      return optionKey === 'vip' ? 'Experiencia VIP Arrieros Antioquia' : 'Experiencia Arrieros Antioquia';
+    }
+    return optionKey === 'vip' ? 'Experiencia VIP Origen Quindío' : 'Experiencia Origen Quindío';
+  }
+
+  function getGenesisEventTitle(edition = STATE.genesisEdition) {
+    return edition === 'arrieros' ? 'Genesis Coffee Ride – Arrieros' : 'Genesis Coffee Ride – El Origen';
+  }
+
   function selectGenesisOption(optionKey) {
     STATE.genesisOption = optionKey;
     STATE.selectedRoute = optionKey;
 
-    const cardStandard = document.getElementById('card-opt-standard');
-    const cardVip = document.getElementById('card-opt-vip');
+    const cardPairs = [
+      [document.getElementById('card-opt-standard'), document.getElementById('card-opt-vip')],
+      [document.getElementById('card-opt-arrieros-standard'), document.getElementById('card-opt-arrieros-vip')]
+    ];
 
-    if (cardStandard && cardVip) {
-      if (optionKey === 'standard') {
-        cardStandard.classList.add('selected');
-        cardVip.classList.remove('selected');
-      } else {
-        cardStandard.classList.remove('selected');
-        cardVip.classList.add('selected');
+    cardPairs.forEach(([cardStandard, cardVip]) => {
+      if (cardStandard && cardVip) {
+        if (optionKey === 'standard') {
+          cardStandard.classList.add('selected');
+          cardVip.classList.remove('selected');
+        } else {
+          cardStandard.classList.remove('selected');
+          cardVip.classList.add('selected');
+        }
       }
-    }
+    });
 
     if (STATE.currentStage && STATE.currentStage.prices) {
       STATE.unitPrice = STATE.currentStage.prices[optionKey] || (optionKey === 'vip' ? 890000 : 150000);
     }
 
+    const label = getGenesisExperienceLabel(optionKey, STATE.genesisEdition);
+
     if (optionKey === 'vip') {
       STATE.selectedCategory = {
-        id: 'genesis-vip',
-        name: 'Experiencia VIP',
+        id: STATE.genesisEdition === 'arrieros' ? 'genesis-arrieros-vip' : 'genesis-vip',
+        name: label,
         participantsCount: 1,
         rule: 'Mayor de 18 años al 31 de diciembre de 2027.'
       };
-      // En VIP el jersey está incluido en el paquete
+      // En VIP la T-Shirt está incluida en el paquete
       STATE.includeJersey = true;
     } else {
       STATE.selectedCategory = {
-        id: 'genesis-standard',
-        name: 'Inscripción Standard',
+        id: STATE.genesisEdition === 'arrieros' ? 'genesis-arrieros-standard' : 'genesis-standard',
+        name: label,
         participantsCount: 1,
         rule: 'Mayor de 18 años al 31 de diciembre de 2027.'
       };
@@ -372,8 +394,9 @@
       if (step0) step0.classList.add('active-step');
       if (stepperContainer) stepperContainer.style.display = 'none';
     } else if (stepIndex === 1) {
-      // Paso 1 de 2: Standard vs Experiencia VIP
-      const step1 = document.getElementById('step-1-genesis');
+      // Paso 1 de 2: Selección de Modalidad (Genesis El Origen o Genesis Arrieros)
+      const step1Id = STATE.genesisEdition === 'arrieros' ? 'step-1-genesis-arrieros' : 'step-1-genesis';
+      const step1 = document.getElementById(step1Id);
       if (step1) step1.classList.add('active-step');
       if (stepperContainer) stepperContainer.style.display = 'block';
 
@@ -735,20 +758,20 @@
             <input type="text" class="form-control field-medicalNotes" placeholder="Medicamentos, alergias, o escribe 'Ninguna'" value="${existing.medicalNotes || ''}">
           </div>
 
-          <!-- 3. TALLA DE JERSEY OFICIAL CICLISTA -->
+          <!-- 3. TALLA DE T-SHIRT OFICIAL CONMEMORATIVA -->
           <div class="form-section-divider">
-            <span>🚴 Talla de Jersey Oficial Ciclista</span>
+            <span>👕 Talla de T-Shirt Oficial Conmemorativa</span>
           </div>
 
           ${STATE.genesisOption === 'vip' ? `
             <div class="jersey-vip-included-card">
-              <div class="jersey-vip-badge">✨ Incluido en Experiencia VIP</div>
-              <h4 style="font-size: 16px; font-weight: 700; color: #fff; margin: 4px 0 6px 0;">Jersey Conmemorativo Oficial by Hincapie</h4>
+              <div class="jersey-vip-badge">✨ Incluida en Experiencia VIP</div>
+              <h4 style="font-size: 16px; font-weight: 700; color: #fff; margin: 4px 0 6px 0;">T-Shirt Oficial Conmemorativa</h4>
               <p class="jersey-vip-desc">
-                Tu inscripción Experiencia VIP ya incluye el Jersey Oficial Conmemorativo de alta gama. Por favor selecciona tu talla:
+                Tu inscripción Experiencia VIP ya incluye la T-Shirt Oficial Conmemorativa. Por favor selecciona tu talla:
               </p>
               <div style="margin-top: 14px;">
-                <label class="form-label" for="p-${i}-jerseySize">Talla de Jersey Oficial <span class="req">*</span></label>
+                <label class="form-label" for="p-${i}-jerseySize">Talla de T-Shirt Oficial <span class="req">*</span></label>
                 <select id="p-${i}-jerseySize" class="form-control field-jerseySize" required>
                   <option value="">Selecciona tu talla oficial...</option>
                   ${JERSEY_SIZES.map(s => `<option value="${s}" ${existing.jerseySize === s ? 'selected' : ''}>${s}</option>`).join('')}
@@ -764,16 +787,16 @@
                     <span class="switch-slider"></span>
                   </label>
                   <div class="jersey-toggle-text">
-                    <label for="toggle-jersey-${i}" class="jersey-toggle-title">¿Deseas incluir el Jersey Oficial Ciclista?</label>
-                    <span class="jersey-toggle-desc">Jersey oficial conmemorativo Genesis Coffee Ride by Hincapie</span>
+                    <label for="toggle-jersey-${i}" class="jersey-toggle-title">¿Deseas incluir la T-Shirt Oficial Conmemorativa?</label>
+                    <span class="jersey-toggle-desc">T-Shirt oficial conmemorativa Genesis Coffee Ride</span>
                   </div>
                 </div>
-                <div class="jersey-addon-price-chip">+ $ 100.000 COP</div>
+                <div class="jersey-addon-price-chip">+ $ 50.000 COP</div>
               </div>
 
               <div class="jersey-size-picker-container" id="jersey-picker-wrap-${i}" style="${STATE.includeJersey ? 'display: block;' : 'display: none;'}">
                 <div class="form-group" style="margin-bottom: 0;">
-                  <label class="form-label" for="p-${i}-jerseySize">Talla de Jersey Oficial <span class="req">*</span></label>
+                  <label class="form-label" for="p-${i}-jerseySize">Talla de T-Shirt Oficial <span class="req">*</span></label>
                   <select id="p-${i}-jerseySize" class="form-control field-jerseySize" ${STATE.includeJersey ? 'required' : ''}>
                     <option value="">Selecciona tu talla oficial...</option>
                     ${JERSEY_SIZES.map(s => `<option value="${s}" ${existing.jerseySize === s ? 'selected' : ''}>${s}</option>`).join('')}
@@ -1036,7 +1059,7 @@
 
     const isGenesis = STATE.selectedEvent === 'genesis-coffee-ride' || !STATE.selectedEvent;
     if (isGenesis) {
-      const inscriptionText = STATE.genesisOption === 'vip' ? 'Experiencia VIP' : 'Standard';
+      const inscriptionText = getGenesisExperienceLabel(STATE.genesisOption, STATE.genesisEdition);
       if (routeNameEl) routeNameEl.textContent = inscriptionText;
       if (rowCat) rowCat.style.display = 'none';
       if (rowTeam) rowTeam.style.display = 'none';
@@ -1233,8 +1256,8 @@
       if (window.TourCafeSupabase && typeof window.TourCafeSupabase.guardarInscripcion === 'function') {
         try {
           const isGenesisEvent = STATE.selectedEvent === 'genesis-coffee-ride' || !STATE.selectedEvent;
-          const evName = isGenesisEvent ? 'Genesis Coffee Ride' : 'Gran Fondo Tour del Café';
-          const catName = STATE.selectedCategory?.name || (STATE.genesisOption === 'vip' ? 'Experiencia VIP' : 'Standard');
+          const evName = isGenesisEvent ? getGenesisEventTitle() : 'Gran Fondo Tour del Café';
+          const catName = STATE.selectedCategory?.name || getGenesisExperienceLabel();
           const modalidad = check.participants.length === 4 ? 'Equipo' : (check.participants.length === 2 ? 'Pareja' : 'Individual');
           const invoiceNum = reg.invoiceNumber || ('TDC-CORTESIA-' + Date.now().toString(36).toUpperCase());
 
@@ -1619,15 +1642,15 @@
       });
 
       const optionLabel = STATE.genesisOption === 'vip' ? 'Experiencia VIP' : 'Standard';
-      const jerseyText = (STATE.genesisOption === 'standard' && STATE.includeJersey) ? ' + Jersey Oficial' : (STATE.genesisOption === 'vip' ? ' (Jersey Incluido)' : '');
+      const jerseyText = (STATE.genesisOption === 'standard' && STATE.includeJersey) ? ' + T-Shirt Oficial' : (STATE.genesisOption === 'vip' ? ' (T-Shirt Incluida)' : '');
       const count = check.participants.length;
 
       // Guardar participantes en Supabase con estado PENDIENTE antes de ir a ePayco
       if (window.TourCafeSupabase && typeof window.TourCafeSupabase.guardarInscripcion === 'function') {
         try {
           const isGenesisEvent = STATE.selectedEvent === 'genesis-coffee-ride' || !STATE.selectedEvent;
-          const evName = isGenesisEvent ? 'Genesis Coffee Ride' : 'Gran Fondo Tour del Café';
-          const catName = STATE.selectedCategory?.name || (STATE.genesisOption === 'vip' ? 'Experiencia VIP' : 'Standard');
+          const evName = isGenesisEvent ? getGenesisEventTitle() : 'Gran Fondo Tour del Café';
+          const catName = STATE.selectedCategory?.name || getGenesisExperienceLabel();
           const modalidad = count === 4 ? 'Equipo' : (count === 2 ? 'Pareja' : 'Individual');
 
           const supabasePendingRows = check.participants.map((p, idx) => ({
@@ -1758,7 +1781,7 @@
   document.addEventListener('DOMContentLoaded', () => {
     loadPricingStage();
 
-    // 1. Selección de Evento
+    // 1. Selección de Evento (Genesis El Origen y Genesis Arrieros)
     const btnStartCoffeeRide = document.getElementById('btn-start-coffee-ride');
     if (btnStartCoffeeRide) {
       btnStartCoffeeRide.addEventListener('click', (e) => {
@@ -1768,6 +1791,23 @@
           return;
         }
         STATE.selectedEvent = 'genesis-coffee-ride';
+        STATE.genesisEdition = 'origen';
+        selectGenesisOption('standard');
+        goToStep(1);
+      });
+    }
+
+    const btnStartCoffeeRideArrieros = document.getElementById('btn-start-coffee-ride-arrieros');
+    if (btnStartCoffeeRideArrieros) {
+      btnStartCoffeeRideArrieros.addEventListener('click', (e) => {
+        if (btnStartCoffeeRideArrieros.disabled || btnStartCoffeeRideArrieros.closest('.event-card.disabled')) {
+          e.preventDefault();
+          showToast('Las inscripciones para este evento abrirán próximamente. ¡Sigue atento!', false);
+          return;
+        }
+        STATE.selectedEvent = 'genesis-coffee-ride';
+        STATE.genesisEdition = 'arrieros';
+        selectGenesisOption('standard');
         goToStep(1);
       });
     }
@@ -1780,7 +1820,7 @@
       });
     });
 
-    // 2. Selección de Opción Genesis (Paso 1 de 2)
+    // 2. Selección de Opción Genesis (Paso 1 de 2 - El Origen y Arrieros)
     const cardStandard = document.getElementById('card-opt-standard');
     if (cardStandard) {
       cardStandard.addEventListener('click', () => selectGenesisOption('standard'));
@@ -1791,7 +1831,17 @@
       cardVip.addEventListener('click', () => selectGenesisOption('vip'));
     }
 
-    // Botones de Navegación del Paso 1 (Genesis)
+    const cardArrierosStandard = document.getElementById('card-opt-arrieros-standard');
+    if (cardArrierosStandard) {
+      cardArrierosStandard.addEventListener('click', () => selectGenesisOption('standard'));
+    }
+
+    const cardArrierosVip = document.getElementById('card-opt-arrieros-vip');
+    if (cardArrierosVip) {
+      cardArrierosVip.addEventListener('click', () => selectGenesisOption('vip'));
+    }
+
+    // Botones de Navegación del Paso 1 (Genesis El Origen & Arrieros)
     const btnBackGenesisStep1 = document.getElementById('btn-back-genesis-step1');
     if (btnBackGenesisStep1) {
       btnBackGenesisStep1.addEventListener('click', () => goToStep(0));
@@ -1800,6 +1850,16 @@
     const btnNextGenesisStep1 = document.getElementById('btn-next-genesis-step1');
     if (btnNextGenesisStep1) {
       btnNextGenesisStep1.addEventListener('click', () => goToStep(2));
+    }
+
+    const btnBackArrierosStep1 = document.getElementById('btn-back-arrieros-step1');
+    if (btnBackArrierosStep1) {
+      btnBackArrierosStep1.addEventListener('click', () => goToStep(0));
+    }
+
+    const btnNextArrierosStep1 = document.getElementById('btn-next-arrieros-step1');
+    if (btnNextArrierosStep1) {
+      btnNextArrierosStep1.addEventListener('click', () => goToStep(2));
     }
 
     // Botón Volver del Paso 2 (Formulario a Opción Genesis)
@@ -1842,11 +1902,12 @@
       const eventParam = urlParams.get('event');
       const optionParam = urlParams.get('option');
 
-      if (eventParam === 'genesis' || eventParam === 'genesis-coffee-ride') {
+      if (eventParam === 'genesis' || eventParam === 'genesis-coffee-ride' || eventParam === 'genesis-origen' || eventParam === 'genesis-arrieros' || eventParam === 'arrieros') {
         STATE.selectedEvent = 'genesis-coffee-ride';
+        STATE.genesisEdition = (eventParam === 'genesis-arrieros' || eventParam === 'arrieros') ? 'arrieros' : 'origen';
         if (optionParam === 'vip') {
           selectGenesisOption('vip');
-        } else if (optionParam === 'standard') {
+        } else {
           selectGenesisOption('standard');
         }
         goToStep(1);
