@@ -789,21 +789,24 @@ document.addEventListener('DOMContentLoaded', () => {
         }
       };
 
-      if (btnStandard) {
+      const standardBtns = document.querySelectorAll('#btn-open-genesis-standard, .js-open-genesis-standard');
+      const vipBtns = document.querySelectorAll('#btn-open-genesis-vip, .js-open-genesis-vip');
+
+      standardBtns.forEach((btnStandard) => {
         btnStandard.addEventListener('click', (e) => {
           e.preventDefault();
           if (btnStandard.disabled || btnStandard.classList.contains('disabled')) return;
           openModal(modalStandard);
         });
-      }
+      });
 
-      if (btnVip) {
+      vipBtns.forEach((btnVip) => {
         btnVip.addEventListener('click', (e) => {
           e.preventDefault();
           if (btnVip.disabled || btnVip.classList.contains('disabled')) return;
           openModal(modalVip);
         });
-      }
+      });
 
       [modalStandard, modalVip].forEach(modal => {
         const closeBtn = modal.querySelector('.modal-close');
@@ -904,15 +907,15 @@ document.addEventListener('DOMContentLoaded', () => {
         el.textContent = stage.name;
       });
 
-      const standardPriceEl = document.getElementById('genesis-price-label-standard');
-      const vipPriceEl = document.getElementById('genesis-price-label-vip');
+      const standardPriceEls = document.querySelectorAll('#genesis-price-label-standard, .js-genesis-price-standard');
+      const vipPriceEls = document.querySelectorAll('#genesis-price-label-vip, .js-genesis-price-vip');
 
-      if (standardPriceEl) {
-        standardPriceEl.textContent = formatPriceCOP(stage.prices.standard);
-      }
-      if (vipPriceEl) {
-        vipPriceEl.textContent = formatPriceCOP(stage.prices.vip);
-      }
+      standardPriceEls.forEach(el => {
+        el.textContent = formatPriceCOP(stage.prices.standard);
+      });
+      vipPriceEls.forEach(el => {
+        el.textContent = formatPriceCOP(stage.prices.vip);
+      });
     };
 
     updateGenesisIndexPricing();
