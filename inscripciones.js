@@ -211,17 +211,18 @@
       id: 'chapola',
       name: 'Etapa Chapola',
       badge: 'Tarifa Especial de Apertura',
-      startDate: '2026-10-19T00:00:00-05:00',
-      endDate: '2026-11-22T23:59:59-05:00',
-      prices: { standard: 150000, vip: 890000, macchiato: 490000, espresso: 490000 }
-    },
-    {
-      id: 'floracion',
-      name: 'Etapa Floración',
-      badge: 'Segunda Etapa',
-      startDate: '2026-11-23T00:00:00-05:00',
-      endDate: '2026-12-20T23:59:59-05:00',
-      prices: { standard: 180000, vip: 920000, macchiato: 590000, espresso: 590000 }
+      startDate: '2026-11-30T00:00:00-05:00',
+      endDate: '2026-12-31T23:59:59-05:00',
+      prices: {
+        standard: 180000,
+        vip: 750000,
+        origen_standard: 180000,
+        origen_vip: 750000,
+        arrieros_standard: 180000,
+        arrieros_vip: 550000,
+        macchiato: 490000,
+        espresso: 490000
+      }
     },
     {
       id: 'cosecha',
@@ -229,7 +230,16 @@
       badge: 'Última Etapa Regular',
       startDate: '2026-12-21T00:00:00-05:00',
       endDate: '2027-01-24T23:59:59-05:00',
-      prices: { standard: 210000, vip: 950000, macchiato: 650000, espresso: 650000 }
+      prices: {
+        standard: 200000,
+        vip: 850000,
+        origen_standard: 200000,
+        origen_vip: 850000,
+        arrieros_standard: 200000,
+        arrieros_vip: 650000,
+        macchiato: 650000,
+        espresso: 650000
+      }
     }
   ];
 
@@ -270,6 +280,18 @@
     updateStageBanner(STATE.currentStage);
   }
 
+  function getGenesisStagePrice(stage, optionKey = STATE.genesisOption, edition = STATE.genesisEdition) {
+    const prices = (stage && stage.prices) || {};
+    if (edition === 'arrieros') {
+      return optionKey === 'vip'
+        ? (prices.arrieros_vip || 550000)
+        : (prices.arrieros_standard || prices.standard || 180000);
+    }
+    return optionKey === 'vip'
+      ? (prices.origen_vip || prices.vip || 750000)
+      : (prices.origen_standard || prices.standard || 180000);
+  }
+
   function updateStageBanner(stage) {
     const nameEl = document.getElementById('banner-stage-name');
     const datesEl = document.getElementById('banner-stage-dates');
@@ -283,23 +305,26 @@
       const end = new Date(stage.endDate).toLocaleDateString('es-CO', { day: 'numeric', month: 'short', year: 'numeric' });
       datesEl.textContent = `Vigencia: ${start} - ${end}`;
     }
-    const standardPrice = (stage.prices && (stage.prices.standard || stage.prices.macchiato)) || 150000;
-    const vipPrice = (stage.prices && (stage.prices.vip || stage.prices.standard)) || 890000;
-    const currentPrice = (stage.prices && (stage.prices[STATE.genesisOption] || stage.prices[STATE.selectedRoute])) || (STATE.genesisOption === 'vip' ? vipPrice : standardPrice);
-    STATE.unitPrice = currentPrice;
 
-    // Tarifa por Corredor a Partir de (tarifa correspondiente a la opción Standard)
-    if (priceEl) priceEl.textContent = formatCOP(standardPrice);
+    const origenStandardPrice = getGenesisStagePrice(stage, 'standard', 'origen');
+    const origenVipPrice = getGenesisStagePrice(stage, 'vip', 'origen');
+    const arrierosStandardPrice = getGenesisStagePrice(stage, 'standard', 'arrieros');
+    const arrierosVipPrice = getGenesisStagePrice(stage, 'vip', 'arrieros');
+
+    STATE.unitPrice = getGenesisStagePrice(stage, STATE.genesisOption, STATE.genesisEdition);
+
+    // Tarifa por Corredor a Partir de (tarifa Standard)
+    if (priceEl) priceEl.textContent = formatCOP(origenStandardPrice);
 
     // Actualizar precios en las tarjetas de opción Genesis (El Origen y Arrieros)
     const priceStandardEl = document.getElementById('price-genesis-standard');
     const priceVipEl = document.getElementById('price-genesis-vip');
     const priceArrierosStandardEl = document.getElementById('price-arrieros-standard');
     const priceArrierosVipEl = document.getElementById('price-arrieros-vip');
-    if (priceStandardEl) priceStandardEl.textContent = formatCOP(standardPrice);
-    if (priceVipEl) priceVipEl.textContent = formatCOP(vipPrice);
-    if (priceArrierosStandardEl) priceArrierosStandardEl.textContent = formatCOP(standardPrice);
-    if (priceArrierosVipEl) priceArrierosVipEl.textContent = formatCOP(vipPrice);
+    if (priceStandardEl) priceStandardEl.textContent = formatCOP(origenStandardPrice);
+    if (priceVipEl) priceVipEl.textContent = formatCOP(origenVipPrice);
+    if (priceArrierosStandardEl) priceArrierosStandardEl.textContent = formatCOP(arrierosStandardPrice);
+    if (priceArrierosVipEl) priceArrierosVipEl.textContent = formatCOP(arrierosVipPrice);
 
     updateSummary();
   }
@@ -343,7 +368,7 @@
     });
 
     if (STATE.currentStage && STATE.currentStage.prices) {
-      STATE.unitPrice = STATE.currentStage.prices[optionKey] || (optionKey === 'vip' ? 890000 : 150000);
+      STATE.unitPrice = getGenesisStagePrice(STATE.currentStage, optionKey, STATE.genesisEdition);
     }
 
     const label = getGenesisExperienceLabel(optionKey, STATE.genesisEdition);
@@ -1225,6 +1250,7 @@
 
       const payload = {
         event: 'genesis-coffee-ride',
+        genesisEdition: STATE.genesisEdition,
         genesisOption: STATE.genesisOption,
         couponCode: STATE.appliedCoupon.code,
         route: STATE.genesisOption,
@@ -1589,6 +1615,7 @@
 
       const payload = {
         event: 'genesis-coffee-ride',
+        genesisEdition: STATE.genesisEdition,
         genesisOption: STATE.genesisOption,
         route: STATE.genesisOption,
         categoryId: STATE.selectedCategory.id,
@@ -1785,8 +1812,8 @@
     const btnStartCoffeeRide = document.getElementById('btn-start-coffee-ride');
     if (btnStartCoffeeRide) {
       btnStartCoffeeRide.addEventListener('click', (e) => {
+        e.preventDefault();
         if (btnStartCoffeeRide.disabled || btnStartCoffeeRide.closest('.event-card.disabled')) {
-          e.preventDefault();
           showToast('Las inscripciones para este evento abrirán próximamente. ¡Sigue atento!', false);
           return;
         }
@@ -1800,8 +1827,8 @@
     const btnStartCoffeeRideArrieros = document.getElementById('btn-start-coffee-ride-arrieros');
     if (btnStartCoffeeRideArrieros) {
       btnStartCoffeeRideArrieros.addEventListener('click', (e) => {
+        e.preventDefault();
         if (btnStartCoffeeRideArrieros.disabled || btnStartCoffeeRideArrieros.closest('.event-card.disabled')) {
-          e.preventDefault();
           showToast('Las inscripciones para este evento abrirán próximamente. ¡Sigue atento!', false);
           return;
         }

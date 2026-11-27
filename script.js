@@ -767,21 +767,24 @@ document.addEventListener('DOMContentLoaded', () => {
       handleRideHash();
     }
 
-    // Inicializar modales de Genesis Coffee Ride (Standard y VIP)
+    // Inicializar modales de Genesis Coffee Ride (Standard, VIP El Origen y VIP Arrieros)
     const initGenesisModals = () => {
       const btnStandard = document.getElementById('btn-open-genesis-standard');
       const btnVip = document.getElementById('btn-open-genesis-vip');
       const modalStandard = document.getElementById('modal-genesis-standard');
       const modalVip = document.getElementById('modal-genesis-vip');
+      const modalArrierosVip = document.getElementById('modal-arrieros-vip');
 
       if (!modalStandard || !modalVip) return;
 
       const openModal = (modal) => {
+        if (!modal) return;
         modal.classList.add('active');
         document.body.style.overflow = 'hidden';
       };
 
       const closeModal = (modal) => {
+        if (!modal) return;
         modal.classList.remove('active');
         const hasOtherActive = document.querySelector('.modal-overlay.active, .b2b-modal-overlay.active');
         if (!hasOtherActive) {
@@ -791,24 +794,33 @@ document.addEventListener('DOMContentLoaded', () => {
 
       const standardBtns = document.querySelectorAll('#btn-open-genesis-standard, .js-open-genesis-standard');
       const vipBtns = document.querySelectorAll('#btn-open-genesis-vip, .js-open-genesis-vip');
+      const arrierosVipBtns = document.querySelectorAll('#btn-open-arrieros-vip, .js-open-arrieros-vip');
 
-      standardBtns.forEach((btnStandard) => {
-        btnStandard.addEventListener('click', (e) => {
+      standardBtns.forEach((btn) => {
+        btn.addEventListener('click', (e) => {
           e.preventDefault();
-          if (btnStandard.disabled || btnStandard.classList.contains('disabled')) return;
+          if (btn.disabled || btn.classList.contains('disabled')) return;
           openModal(modalStandard);
         });
       });
 
-      vipBtns.forEach((btnVip) => {
-        btnVip.addEventListener('click', (e) => {
+      vipBtns.forEach((btn) => {
+        btn.addEventListener('click', (e) => {
           e.preventDefault();
-          if (btnVip.disabled || btnVip.classList.contains('disabled')) return;
+          if (btn.disabled || btn.classList.contains('disabled')) return;
           openModal(modalVip);
         });
       });
 
-      [modalStandard, modalVip].forEach(modal => {
+      arrierosVipBtns.forEach((btn) => {
+        btn.addEventListener('click', (e) => {
+          e.preventDefault();
+          if (btn.disabled || btn.classList.contains('disabled')) return;
+          openModal(modalArrierosVip || modalVip);
+        });
+      });
+
+      [modalStandard, modalVip, modalArrierosVip].filter(Boolean).forEach(modal => {
         const closeBtn = modal.querySelector('.modal-close');
         if (closeBtn) {
           closeBtn.addEventListener('click', (e) => {
@@ -827,6 +839,7 @@ document.addEventListener('DOMContentLoaded', () => {
         if (e.key === 'Escape') {
           if (modalStandard.classList.contains('active')) closeModal(modalStandard);
           if (modalVip.classList.contains('active')) closeModal(modalVip);
+          if (modalArrierosVip && modalArrierosVip.classList.contains('active')) closeModal(modalArrierosVip);
         }
       });
     };
@@ -840,23 +853,30 @@ document.addEventListener('DOMContentLoaded', () => {
       {
         id: 'chapola',
         name: 'Etapa Chapola',
-        startDate: '2026-10-19T00:00:00-05:00',
-        endDate: '2026-11-22T23:59:59-05:00',
-        prices: { standard: 150000, vip: 890000 }
-      },
-      {
-        id: 'floracion',
-        name: 'Etapa Floración',
-        startDate: '2026-11-23T00:00:00-05:00',
-        endDate: '2026-12-20T23:59:59-05:00',
-        prices: { standard: 180000, vip: 920000 }
+        startDate: '2026-11-30T00:00:00-05:00',
+        endDate: '2026-12-31T23:59:59-05:00',
+        prices: {
+          standard: 180000,
+          vip: 750000,
+          origen_standard: 180000,
+          origen_vip: 750000,
+          arrieros_standard: 180000,
+          arrieros_vip: 550000
+        }
       },
       {
         id: 'cosecha',
         name: 'Etapa Cosecha',
         startDate: '2026-12-21T00:00:00-05:00',
         endDate: '2027-01-24T23:59:59-05:00',
-        prices: { standard: 210000, vip: 950000 }
+        prices: {
+          standard: 200000,
+          vip: 850000,
+          origen_standard: 200000,
+          origen_vip: 850000,
+          arrieros_standard: 200000,
+          arrieros_vip: 650000
+        }
       }
     ];
 
@@ -892,8 +912,12 @@ document.addEventListener('DOMContentLoaded', () => {
               id: data.current.id,
               name: data.current.name,
               prices: {
-                standard: data.current.prices.standard || 150000,
-                vip: data.current.prices.vip || 890000
+                standard: data.current.prices.standard || 180000,
+                vip: data.current.prices.vip || 750000,
+                origen_standard: data.current.prices.origen_standard || data.current.prices.standard || 180000,
+                origen_vip: data.current.prices.origen_vip || data.current.prices.vip || 750000,
+                arrieros_standard: data.current.prices.arrieros_standard || data.current.prices.standard || 180000,
+                arrieros_vip: data.current.prices.arrieros_vip || 550000
               }
             };
           }
@@ -909,12 +933,16 @@ document.addEventListener('DOMContentLoaded', () => {
 
       const standardPriceEls = document.querySelectorAll('#genesis-price-label-standard, .js-genesis-price-standard');
       const vipPriceEls = document.querySelectorAll('#genesis-price-label-vip, .js-genesis-price-vip');
+      const arrierosVipPriceEls = document.querySelectorAll('#arrieros-price-label-vip, .js-arrieros-price-vip');
 
       standardPriceEls.forEach(el => {
-        el.textContent = formatPriceCOP(stage.prices.standard);
+        el.textContent = formatPriceCOP(stage.prices.origen_standard || stage.prices.standard);
       });
       vipPriceEls.forEach(el => {
-        el.textContent = formatPriceCOP(stage.prices.vip);
+        el.textContent = formatPriceCOP(stage.prices.origen_vip || stage.prices.vip);
+      });
+      arrierosVipPriceEls.forEach(el => {
+        el.textContent = formatPriceCOP(stage.prices.arrieros_vip);
       });
     };
 

@@ -31,28 +31,19 @@ const PRICING_STAGES = [
   {
     id: 'chapola',
     name: 'Etapa Chapola',
-    startDate: '2026-10-19T00:00:00-05:00',
-    endDate: '2026-11-22T23:59:59-05:00',
+    startDate: '2026-11-30T00:00:00-05:00',
+    endDate: '2026-12-31T23:59:59-05:00',
     prices: {
-      standard: 150000,
-      vip: 890000,
+      standard: 180000,
+      vip: 750000,
+      origen_standard: 180000,
+      origen_vip: 750000,
+      arrieros_standard: 180000,
+      arrieros_vip: 550000,
       macchiato: 490000,
       espresso: 490000
     },
     badge: 'Tarifa Especial de Apertura'
-  },
-  {
-    id: 'floracion',
-    name: 'Etapa Floración',
-    startDate: '2026-11-23T00:00:00-05:00',
-    endDate: '2026-12-20T23:59:59-05:00',
-    prices: {
-      standard: 180000,
-      vip: 920000,
-      macchiato: 590000,
-      espresso: 590000
-    },
-    badge: 'Segunda Etapa'
   },
   {
     id: 'cosecha',
@@ -60,8 +51,12 @@ const PRICING_STAGES = [
     startDate: '2026-12-21T00:00:00-05:00',
     endDate: '2027-01-24T23:59:59-05:00',
     prices: {
-      standard: 210000,
-      vip: 950000,
+      standard: 200000,
+      vip: 850000,
+      origen_standard: 200000,
+      origen_vip: 850000,
+      arrieros_standard: 200000,
+      arrieros_vip: 650000,
       macchiato: 650000,
       espresso: 650000
     },
