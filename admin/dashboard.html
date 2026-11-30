@@ -1677,9 +1677,9 @@
               const isVIP = isCR && (catLower.includes('vip') || (row.datos_adicionales && row.datos_adicionales.genesisOption === 'vip'));
               const hasJersey = isVIP || Boolean(row.talla_jersey && !row.talla_jersey.toLowerCase().includes('no') && !row.talla_jersey.toLowerCase().includes('solicitado'));
 
-              const names = (row.nombre_completo || '').trim().split(/\s+/);
-              const nombres = names.length > 1 ? names.slice(0, -1).join(' ') : (row.nombre_completo || '');
-              const apellidos = names.length > 1 ? names.slice(-1).join(' ') : '';
+              const nombres = (row.nombres || '').trim();
+              const apellidos = (row.apellidos || '').trim();
+              const fullName = `${nombres} ${apellidos}`.trim() || 'Ciclista';
               const state = (row.estado_pago || 'PENDIENTE').toUpperCase();
               const isCourtesy = (row.cupon_aplicado && row.valor_pagado === 0) || (row.epayco_ref && row.epayco_ref.startsWith('CORTESIA-'));
 
@@ -1687,7 +1687,7 @@
                 id: row.id,
                 nombres,
                 apellidos,
-                fullName: row.nombre_completo || 'Ciclista',
+                fullName,
                 docType: row.tipo_documento || 'CC',
                 docNumber: row.numero_documento || '',
                 birthDate: (row.datos_adicionales && row.datos_adicionales.birthDate) || '',
@@ -2618,7 +2618,8 @@
             'Categoría',
             'Modalidad',
             'Nombre Equipo',
-            'Nombre Completo',
+            'Nombres',
+            'Apellidos',
             'Tipo Documento',
             'Número Documento',
             'Email',
@@ -2649,7 +2650,8 @@
             escapeCSV(r.categoria || ''),
             escapeCSV(r.modalidad || 'Individual'),
             escapeCSV(r.nombre_equipo || ''),
-            escapeCSV(r.nombre_completo || ''),
+            escapeCSV(r.nombres || ''),
+            escapeCSV(r.apellidos || ''),
             escapeCSV(r.tipo_documento || 'CC'),
             escapeCSV(r.numero_documento || ''),
             escapeCSV(r.email || ''),
