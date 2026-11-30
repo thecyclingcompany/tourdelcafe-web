@@ -7,6 +7,7 @@
 const fs = require('fs');
 const path = require('path');
 const emailService = require('./email-service');
+const eventsConfig = require('./config/events-config');
 
 let supabaseClient = null;
 try {
@@ -362,15 +363,23 @@ function savePendingRegistration(invoiceNumber, data) {
   // Sincronización en Supabase (estado PENDIENTE)
   if (supabaseClient && typeof supabaseClient.guardarInscripcion === 'function' && Array.isArray(data.participants)) {
     try {
-      const isGenesis = ['standard', 'vip'].includes(data.route) || (data.categoryId && data.categoryId.startsWith('genesis-')) || data.event === 'genesis-coffee-ride' || data.event === 'coffee-ride';
-      const eventName = isGenesis ? 'Genesis Coffee Ride' : (data.event === 'gran-fondo' ? 'Gran Fondo Tour del Café' : (data.event || 'Tour del Café'));
-      const catName = data.categoryName || data.categoryId || (data.route === 'vip' ? 'Experiencia VIP' : 'Standard');
+      const resolved = eventsConfig.resolveEventExperience({
+        eventSlug: data.eventSlug,
+        edition: data.genesisEdition,
+        event: data.event,
+        tituloEvento: data.eventTitle,
+        route: data.route,
+        categoryId: data.categoryId,
+        categoryName: data.categoryName,
+        lugar: data.lugar,
+        textoRegion: data.textoRegion
+      });
       const modalidad = data.participants.length === 4 ? 'Equipo' : (data.participants.length === 2 ? 'Pareja' : 'Individual');
 
       const rows = data.participants.map((p, idx) => ({
         referencia_pago: invoiceNumber,
-        evento: eventName,
-        categoria: catName,
+        evento: resolved.tituloEvento,
+        categoria: resolved.experiencia,
         modalidad: modalidad,
         nombre_equipo: data.teamName || p.teamName || null,
         nombres: (p.nombres || (p.fullName ? p.fullName.trim().split(/\s+/).slice(0, -1).join(' ') : '') || `Ciclista ${idx + 1}`).trim(),
@@ -391,6 +400,10 @@ function savePendingRegistration(invoiceNumber, data) {
         estado_pago: 'PENDIENTE',
         epayco_ref: null,
         datos_adicionales: {
+          eventSlug: resolved.eventSlug,
+          edition: resolved.edition,
+          lugar: resolved.lugar,
+          textoRegion: resolved.textoRegion,
           birthDate: p.birthDate,
           gender: p.gender,
           department: p.department,
@@ -477,6 +490,11 @@ function processPaidRegistration(invoiceNumber, refPayco, paymentDetails = {}) {
     invoiceNumber,
     refPayco,
     event: pending.event || (isGenesis ? 'coffee-ride' : (pending.route === 'junior' ? 'junior' : 'gran-fondo')),
+    eventSlug: pending.eventSlug || null,
+    genesisEdition: pending.genesisEdition || null,
+    eventTitle: pending.eventTitle || null,
+    lugar: pending.lugar || null,
+    textoRegion: pending.textoRegion || null,
     route: pending.route,
     routeName: routeDisplayName,
     category: pending.categoryId || pending.category,
@@ -584,6 +602,11 @@ function processCourtesyRegistration(invoiceNumber, couponCode, customDetails = 
     invoiceNumber,
     refPayco,
     event: pending.event || (isGenesis ? 'coffee-ride' : (pending.route === 'junior' ? 'junior' : 'gran-fondo')),
+    eventSlug: pending.eventSlug || null,
+    genesisEdition: pending.genesisEdition || null,
+    eventTitle: pending.eventTitle || null,
+    lugar: pending.lugar || null,
+    textoRegion: pending.textoRegion || null,
     route: pending.route,
     routeName: routeDisplayName,
     category: pending.categoryId || pending.category,
@@ -652,9 +675,21 @@ function buildEmailTemplate(registration, participant) {
     (registration.routeName && registration.routeName.includes('Genesis')) ||
     (registration.categoryName && registration.categoryName.includes('VIP'));
 
-  const eventTitle = isGenesis ? 'Genesis Coffee Ride 2027' : 'Tour del Café Gran Fondo 2027';
-  const categoryLabel = isGenesis ? 'Tipo de Inscripción:' : 'Categoría Oficial:';
-  const categoryDisplay = registration.categoryName || (registration.route === 'vip' ? 'Experiencia VIP' : 'Inscripción Standard');
+  const resolvedEmailMeta = eventsConfig.resolveEventExperience({
+    eventSlug: registration.eventSlug,
+    edition: registration.genesisEdition,
+    event: registration.event,
+    tituloEvento: registration.eventTitle,
+    route: registration.route,
+    categoryId: registration.category || registration.categoryId,
+    categoryName: registration.categoryName,
+    lugar: registration.lugar,
+    textoRegion: registration.textoRegion
+  });
+
+  const eventTitle = isGenesis ? resolvedEmailMeta.tituloEvento : 'Tour del Café Gran Fondo 2027';
+  const categoryLabel = isGenesis ? 'Experiencia / Categoría:' : 'Categoría Oficial:';
+  const categoryDisplay = isGenesis ? resolvedEmailMeta.experiencia : (registration.categoryName || registration.route);
   const jerseySizeDisplay = participant.jerseySize || (registration.hasJersey ? 'Seleccionada' : 'No incluido');
 
   const teamRow = (registration.teamName || participant.teamName)
@@ -684,7 +719,7 @@ function buildEmailTemplate(registration, participant) {
               <p style="font-size: 18px; margin-top: 0; color: #ffffff !important;">¡Hola, <strong>${participant.fullName || 'Ciclista'}</strong>!</p>
               <p style="color: #e0dcd9; line-height: 1.6; font-size: 15px; margin-bottom: 20px;">
                 ${isGenesis
-                  ? 'Tu inscripción oficial para el <strong>Genesis Coffee Ride</strong> ha sido confirmada con éxito. Ya eres parte del grupo selecto que vivirá el hito fundacional del movimiento <em>World\'s First Coffee &amp; Cycling Festival</em> en el Quindío.'
+                  ? `Tu inscripción oficial para el <strong>${resolvedEmailMeta.tituloEvento}</strong> ha sido confirmada con éxito. Ya eres parte del grupo selecto que vivirá el hito fundacional del movimiento <em>World's First Coffee &amp; Cycling Festival</em> ${resolvedEmailMeta.textoRegion}.`
                   : 'Tu inscripción oficial para el <strong>Tour del Café Gran Fondo 2027</strong> ha sido confirmada con éxito. Ya eres parte del pelotón que vivirá la experiencia más icónica del ciclismo y el café en Colombia.'}
               </p>
               <div style="background-color: rgba(15, 14, 13, 0.92); border: 2px dashed #e67e22; border-radius: 6px; padding: 20px; text-align: center; margin: 20px 0;">
@@ -736,7 +771,7 @@ function buildEmailTemplate(registration, participant) {
                 <a href="mailto:info@tourdelcafe.org" style="color: #d4a373; text-decoration: none; font-weight: 600;">info@tourdelcafe.org</a>
               </p>
               <p style="color: #a89f91; font-size: 13px; margin: 12px 0 4px 0;">
-                ${isGenesis ? 'Genesis Coffee Ride • Quindío, Colombia • Febrero 2027' : 'Tour del Café Gran Fondo • Quindío, Colombia • 2027'}
+                ${isGenesis ? `${resolvedEmailMeta.tituloEvento} • ${resolvedEmailMeta.lugar} • Febrero 2027` : 'Tour del Café Gran Fondo • Quindío, Colombia • 2027'}
               </p>
               <p style="color: #7a7065; font-size: 12px; margin: 0;">
                 Organizado por <strong>The Cycling Company</strong>
@@ -765,38 +800,51 @@ async function sendRegistrationEmails(registration) {
     (registration.routeName && registration.routeName.includes('Genesis')) ||
     registration.event === 'genesis-coffee-ride' || registration.event === 'coffee-ride';
 
-  const genesisModality = (
-    registration.route === 'vip' ||
-    (registration.genesisOption === 'vip') ||
-    (registration.category && registration.category.toLowerCase().includes('vip')) ||
-    (registration.categoryName && registration.categoryName.toLowerCase().includes('vip'))
-  ) ? 'Experiencia VIP' : 'Standard';
+  const resolvedMeta = eventsConfig.resolveEventExperience({
+    eventSlug: registration.eventSlug,
+    edition: registration.genesisEdition,
+    event: registration.event,
+    tituloEvento: registration.eventTitle,
+    route: registration.route,
+    categoryId: registration.category || registration.categoryId,
+    categoryName: registration.categoryName,
+    lugar: registration.lugar,
+    textoRegion: registration.textoRegion
+  });
 
-  const eventTitle = isGenesis ? 'Genesis Coffee Ride' : 'Tour del Café Gran Fondo 2027';
+  const eventTitle = isGenesis ? resolvedMeta.tituloEvento : 'Tour del Café Gran Fondo 2027';
 
   for (const p of registration.participants) {
     const emailData = {
       to: p.email,
       fullName: p.fullName,
       subject: isGenesis
-        ? '¡Bienvenido al Genesis Coffee Ride! - Confirmación de Inscripción'
+        ? `¡Bienvenido al ${resolvedMeta.tituloEvento}! - Confirmación de Inscripción`
         : `¡Inscripción Confirmada! ${eventTitle} - Dorsal ${p.dorsalNumber}`,
       dorsal: p.dorsalNumber,
       invoiceNumber: registration.invoiceNumber,
       refPayco: registration.refPayco,
-      modality: isGenesis ? genesisModality : (registration.categoryName || registration.route),
+      modality: isGenesis ? resolvedMeta.experiencia : (registration.categoryName || registration.route),
+      lugar: resolvedMeta.lugar,
       sentAt: new Date().toISOString()
     };
 
     let dispatchedViaSmtp = false;
 
     if (isGenesis) {
-      // Envío especializado Genesis Coffee Ride con logs específicos
+      // Envío especializado Genesis Coffee Ride con datos dinámicos por sede y experiencia
       const mailRes = await emailService.sendGenesisWelcomeEmail({
         toEmail: p.email,
         participantName: p.fullName,
         orderRef: registration.refPayco,
-        modality: genesisModality
+        invoiceNumber: registration.invoiceNumber,
+        eventSlug: resolvedMeta.eventSlug,
+        edition: resolvedMeta.edition,
+        tituloEvento: resolvedMeta.tituloEvento,
+        lugar: resolvedMeta.lugar,
+        textoRegion: resolvedMeta.textoRegion,
+        modality: resolvedMeta.experiencia,
+        category: resolvedMeta.experiencia
       });
       dispatchedViaSmtp = Boolean(mailRes && mailRes.success);
     } else {

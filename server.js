@@ -9,6 +9,7 @@ const inventoryService = require('./inventory-service');
 const registrationService = require('./registration-service');
 const couponService = require('./coupon-service');
 const emailService = require('./email-service');
+const eventsConfig = require('./config/events-config');
 
 let supabaseClient = null;
 try {
@@ -405,11 +406,28 @@ const server = http.createServer(async (req, res) => {
         : (body.event === 'junior' ? 'junior' : 'gran-fondo');
 
       // 5. Guardar orden pendiente
-      const savedPending = registrationService.savePendingRegistration(invoiceNumber, {
-        event: eventName,
+      const resolvedPendingMeta = eventsConfig.resolveEventExperience({
+        eventSlug: body.eventSlug,
+        edition: body.genesisEdition,
+        event: body.event,
+        tituloEvento: body.eventTitle,
         route,
         categoryId,
         categoryName,
+        lugar: body.lugar,
+        textoRegion: body.textoRegion
+      });
+
+      const savedPending = registrationService.savePendingRegistration(invoiceNumber, {
+        event: eventName,
+        eventSlug: resolvedPendingMeta.eventSlug,
+        genesisEdition: resolvedPendingMeta.edition,
+        eventTitle: resolvedPendingMeta.tituloEvento,
+        lugar: resolvedPendingMeta.lugar,
+        textoRegion: resolvedPendingMeta.textoRegion,
+        route,
+        categoryId,
+        categoryName: resolvedPendingMeta.experiencia,
         teamName: teamName ? String(teamName).trim() : null,
         stage: stageInfo.current.id,
         stageName: stageInfo.current.name,
@@ -505,11 +523,28 @@ const server = http.createServer(async (req, res) => {
         ? 'coffee-ride'
         : (body.event === 'junior' ? 'junior' : 'gran-fondo');
 
-      registrationService.savePendingRegistration(targetInvoice, {
-        event: eventName,
+      const resolvedCourtesyMeta = eventsConfig.resolveEventExperience({
+        eventSlug: body.eventSlug,
+        edition: body.genesisEdition,
+        event: body.event,
+        tituloEvento: body.eventTitle,
         route,
         categoryId,
         categoryName,
+        lugar: body.lugar,
+        textoRegion: body.textoRegion
+      });
+
+      registrationService.savePendingRegistration(targetInvoice, {
+        event: eventName,
+        eventSlug: resolvedCourtesyMeta.eventSlug,
+        genesisEdition: resolvedCourtesyMeta.edition,
+        eventTitle: resolvedCourtesyMeta.tituloEvento,
+        lugar: resolvedCourtesyMeta.lugar,
+        textoRegion: resolvedCourtesyMeta.textoRegion,
+        route,
+        categoryId,
+        categoryName: resolvedCourtesyMeta.experiencia,
         teamName: teamName ? String(teamName).trim() : null,
         stage: stageInfo.current.id,
         stageName: stageInfo.current.name,
@@ -646,24 +681,19 @@ const server = http.createServer(async (req, res) => {
           extra1.toLowerCase().includes('genesis') ||
           description.toLowerCase().includes('genesis');
 
-        // Reconocer modalidad del Genesis Coffee Ride: Standard o Experiencia VIP
-        let modality = 'Standard';
-        const modalidadCheck = [
-          pendingReg && pendingReg.route,
-          pendingReg && pendingReg.genesisOption,
-          pendingReg && pendingReg.categoryName,
-          pendingReg && pendingReg.categoryId,
-          extraData && extraData.genesisOption,
-          extraData && extraData.route,
-          extra1,
-          description
-        ].map(v => (v || '').toString().toLowerCase()).join(' ');
-
-        if (modalidadCheck.includes('vip')) {
-          modality = 'Experiencia VIP';
-        } else {
-          modality = 'Standard';
-        }
+        // Resolver evento, sede y modalidad exacta usando mapa centralizado
+        const resolvedWebhookMeta = eventsConfig.resolveEventExperience({
+          eventSlug: (pendingReg && pendingReg.eventSlug) || (extraData && extraData.eventSlug),
+          edition: (pendingReg && pendingReg.genesisEdition) || (extraData && extraData.genesisEdition),
+          evento: (pendingReg && pendingReg.eventTitle) || (extraData && extraData.evento) || description,
+          categoria: (pendingReg && pendingReg.categoryName) || (extraData && extraData.categoria),
+          categoryId: (pendingReg && pendingReg.categoryId) || (extraData && extraData.category),
+          route: (pendingReg && pendingReg.route) || (extraData && (extraData.genesisOption || extraData.route)),
+          lugar: (pendingReg && pendingReg.lugar) || (extraData && extraData.lugar),
+          textoRegion: (pendingReg && pendingReg.textoRegion) || (extraData && extraData.textoRegion),
+          modality: description
+        });
+        const modality = resolvedWebhookMeta.experiencia;
 
         // Capturar Nombre completo del participante
         let participantName = '';
@@ -706,14 +736,21 @@ const server = http.createServer(async (req, res) => {
         });
 
         // Si no existía orden pendiente pero recibimos un pago válido para Genesis por ePayco,
-        // garantizar envío directo del correo de bienvenida para que el participante siempre lo reciba
+        // garantizar envío directo del correo de bienvenida hidratando desde Supabase
         if (!regResult.success && isGenesis && participantEmail) {
           console.log('[ePayco Webhook Genesis Fallback] Enviando confirmación directa de bienvenida...');
           await emailService.sendGenesisWelcomeEmail({
             toEmail: participantEmail,
             participantName,
             orderRef: refPayco,
-            modality
+            invoiceNumber,
+            eventSlug: resolvedWebhookMeta.eventSlug,
+            edition: resolvedWebhookMeta.edition,
+            tituloEvento: resolvedWebhookMeta.tituloEvento,
+            lugar: resolvedWebhookMeta.lugar,
+            textoRegion: resolvedWebhookMeta.textoRegion,
+            modality: resolvedWebhookMeta.experiencia,
+            category: resolvedWebhookMeta.experiencia
           });
         }
 

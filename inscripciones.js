@@ -341,15 +341,36 @@
   // ==========================================
   // SELECCIÓN DE MODALIDAD GENESIS COFFEE RIDE
   // ==========================================
-  function getGenesisExperienceLabel(optionKey = STATE.genesisOption, edition = STATE.genesisEdition) {
-    if (edition === 'arrieros') {
-      return optionKey === 'vip' ? 'Experiencia VIP Arrieros Antioquia' : 'Experiencia Arrieros Antioquia';
+  function getGenesisResolvedEvent(optionKey = STATE.genesisOption, edition = STATE.genesisEdition) {
+    if (window.TDC_EVENTS_CONFIG && typeof window.TDC_EVENTS_CONFIG.resolveEventExperience === 'function') {
+      return window.TDC_EVENTS_CONFIG.resolveEventExperience({
+        edition,
+        option: optionKey
+      });
     }
-    return optionKey === 'vip' ? 'Experiencia VIP Origen Quindío' : 'Experiencia Origen Quindío';
+    const isArrieros = edition === 'arrieros';
+    const isVip = optionKey === 'vip';
+    return {
+      eventSlug: isArrieros ? 'genesis-arrieros' : 'genesis',
+      edition: isArrieros ? 'arrieros' : 'origen',
+      tituloEvento: isArrieros ? 'Genesis Coffee Ride • Arrieros Antioquia' : 'Genesis Coffee Ride • Origen Quindío',
+      lugar: isArrieros ? 'Antioquia, Colombia' : 'Quindío, Colombia',
+      textoRegion: isArrieros
+        ? 'en las legendarias montañas cafeteras de Antioquia'
+        : 'en las mejores rutas cafeteras del Quindío y el Eje Cafetero',
+      experiencia: isArrieros
+        ? (isVip ? 'Experiencia VIP Arrieros Antioquia' : 'Experiencia Arrieros Antioquia')
+        : (isVip ? 'Experiencia VIP Origen Quindío' : 'Experiencia Origen Quindío'),
+      isVip
+    };
+  }
+
+  function getGenesisExperienceLabel(optionKey = STATE.genesisOption, edition = STATE.genesisEdition) {
+    return getGenesisResolvedEvent(optionKey, edition).experiencia;
   }
 
   function getGenesisEventTitle(edition = STATE.genesisEdition) {
-    return edition === 'arrieros' ? 'Genesis Coffee Ride – Arrieros' : 'Genesis Coffee Ride – El Origen';
+    return getGenesisResolvedEvent(STATE.genesisOption, edition).tituloEvento;
   }
 
   function selectGenesisOption(optionKey) {
@@ -1257,14 +1278,20 @@
       const hasJersey = (STATE.genesisOption === 'vip') || Boolean(STATE.includeJersey);
       const jerseyPrice = (STATE.genesisOption === 'standard' && STATE.includeJersey) ? STATE.jerseyPrice : 0;
 
+      const resolvedEv = getGenesisResolvedEvent(STATE.genesisOption, STATE.genesisEdition);
+
       const payload = {
         event: 'genesis-coffee-ride',
-        genesisEdition: STATE.genesisEdition,
+        eventSlug: resolvedEv.eventSlug,
+        genesisEdition: resolvedEv.edition,
+        eventTitle: resolvedEv.tituloEvento,
+        lugar: resolvedEv.lugar,
+        textoRegion: resolvedEv.textoRegion,
         genesisOption: STATE.genesisOption,
         couponCode: STATE.appliedCoupon.code,
         route: STATE.genesisOption,
         categoryId: STATE.selectedCategory.id,
-        categoryName: STATE.selectedCategory.name,
+        categoryName: resolvedEv.experiencia,
         teamName: check.teamName || null,
         includeJersey: hasJersey,
         jerseyPrice: jerseyPrice,
@@ -1291,8 +1318,9 @@
       if (window.TourCafeSupabase && typeof window.TourCafeSupabase.guardarInscripcion === 'function') {
         try {
           const isGenesisEvent = STATE.selectedEvent === 'genesis-coffee-ride' || !STATE.selectedEvent;
-          const evName = isGenesisEvent ? getGenesisEventTitle() : 'Gran Fondo Tour del Café';
-          const catName = STATE.selectedCategory?.name || getGenesisExperienceLabel();
+          const resolvedCourtesy = getGenesisResolvedEvent(STATE.genesisOption, STATE.genesisEdition);
+          const evName = isGenesisEvent ? resolvedCourtesy.tituloEvento : 'Tour del Café Gran Fondo 2027';
+          const catName = isGenesisEvent ? resolvedCourtesy.experiencia : (STATE.selectedCategory?.name || 'Gran Fondo');
           const modalidad = check.participants.length === 4 ? 'Equipo' : (check.participants.length === 2 ? 'Pareja' : 'Individual');
           const invoiceNum = reg.invoiceNumber || ('TDC-CORTESIA-' + Date.now().toString(36).toUpperCase());
 
@@ -1320,6 +1348,10 @@
             estado_pago: 'APROBADA',
             epayco_ref: reg.refPayco || 'CORTESIA-100',
             datos_adicionales: {
+              eventSlug: resolvedCourtesy.eventSlug,
+              edition: resolvedCourtesy.edition,
+              lugar: resolvedCourtesy.lugar,
+              textoRegion: resolvedCourtesy.textoRegion,
               birthDate: p.birthDate,
               gender: p.gender,
               department: p.department,
@@ -1623,13 +1655,19 @@
       const hasJersey = (STATE.genesisOption === 'vip') || Boolean(STATE.includeJersey);
       const jerseyPrice = (STATE.genesisOption === 'standard' && STATE.includeJersey) ? STATE.jerseyPrice : 0;
 
+      const resolvedEv = getGenesisResolvedEvent(STATE.genesisOption, STATE.genesisEdition);
+
       const payload = {
         event: 'genesis-coffee-ride',
-        genesisEdition: STATE.genesisEdition,
+        eventSlug: resolvedEv.eventSlug,
+        genesisEdition: resolvedEv.edition,
+        eventTitle: resolvedEv.tituloEvento,
+        lugar: resolvedEv.lugar,
+        textoRegion: resolvedEv.textoRegion,
         genesisOption: STATE.genesisOption,
         route: STATE.genesisOption,
         categoryId: STATE.selectedCategory.id,
-        categoryName: STATE.selectedCategory.name,
+        categoryName: resolvedEv.experiencia,
         teamName: check.teamName || null,
         includeJersey: hasJersey,
         hasJersey: hasJersey,
@@ -1686,8 +1724,8 @@
       if (window.TourCafeSupabase && typeof window.TourCafeSupabase.guardarInscripcion === 'function') {
         try {
           const isGenesisEvent = STATE.selectedEvent === 'genesis-coffee-ride' || !STATE.selectedEvent;
-          const evName = isGenesisEvent ? getGenesisEventTitle() : 'Gran Fondo Tour del Café';
-          const catName = STATE.selectedCategory?.name || getGenesisExperienceLabel();
+          const evName = isGenesisEvent ? resolvedEv.tituloEvento : 'Tour del Café Gran Fondo 2027';
+          const catName = isGenesisEvent ? resolvedEv.experiencia : (STATE.selectedCategory?.name || 'Gran Fondo');
           const modalidad = count === 4 ? 'Equipo' : (count === 2 ? 'Pareja' : 'Individual');
 
           const supabasePendingRows = check.participants.map((p, idx) => ({
@@ -1714,6 +1752,10 @@
             estado_pago: 'PENDIENTE',
             epayco_ref: null,
             datos_adicionales: {
+              eventSlug: resolvedEv.eventSlug,
+              edition: resolvedEv.edition,
+              lugar: resolvedEv.lugar,
+              textoRegion: resolvedEv.textoRegion,
               birthDate: p.birthDate,
               gender: p.gender,
               department: p.department,
@@ -1725,7 +1767,7 @@
           }));
 
           await window.TourCafeSupabase.guardarInscripcion(supabasePendingRows);
-          console.log('[Supabase] Registro previo guardado en Supabase como PENDIENTE:', invoiceNumber);
+          console.log('[Supabase] Registro previo guardado en Supabase como PENDIENTE:', invoiceNumber, resolvedEv.eventSlug);
         } catch (sbErr) {
           console.warn('[Supabase Pre-Pago Sync Error]:', sbErr);
         }
@@ -1739,8 +1781,8 @@
       ).trim();
       const billingDocType = (payer.docType || 'CC').toString().trim().toLowerCase();
       const billingDocNumber = String(payer.docNumber || '1000000000').trim();
-      const billingCity = (payer.city || 'Armenia').trim();
-      const billingDept = (payer.department || 'Quindío').trim();
+      const billingCity = (payer.city || (resolvedEv.edition === 'arrieros' ? 'Medellín' : 'Armenia')).trim();
+      const billingDept = (payer.department || (resolvedEv.edition === 'arrieros' ? 'Antioquia' : 'Quindío')).trim();
       const billingCountry = (payer.country || 'Colombia').trim();
       const billingAddress = (
         payer.address
@@ -1749,8 +1791,8 @@
       );
 
       const epaycoPayload = {
-        name: `Genesis Coffee Ride 2027`,
-        description: `Genesis Coffee Ride - ${optionLabel}${jerseyText}`,
+        name: resolvedEv.tituloEvento,
+        description: `${resolvedEv.tituloEvento} - ${resolvedEv.experiencia}${jerseyText}`,
         invoice: invoiceNumber,
         currency: (epaycoConfig.currency || 'cop').toLowerCase(),
         amount: totalAmount.toString(),
@@ -1767,6 +1809,12 @@
         extra3: JSON.stringify({
           type: 'registration',
           event: 'genesis-coffee-ride',
+          eventSlug: resolvedEv.eventSlug,
+          genesisEdition: resolvedEv.edition,
+          evento: resolvedEv.tituloEvento,
+          categoria: resolvedEv.experiencia,
+          lugar: resolvedEv.lugar,
+          textoRegion: resolvedEv.textoRegion,
           genesisOption: STATE.genesisOption,
           invoice: invoiceNumber,
           route: STATE.genesisOption,
