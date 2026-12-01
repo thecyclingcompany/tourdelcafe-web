@@ -1,19 +1,17 @@
 /**
- * CONFIGURACIÓN OFICIAL DE EPAYCO CHECKOUT (COLOMBIA)
+ * CONFIGURACIÓN OFICIAL DE EPAYCO CHECKOUT (COLOMBIA) - MODO PRODUCCIÓN
  * Tienda Oficial Mítico Coffee & Tour del Café
  *
- * Instrucciones:
- * - Para modo producción: Cambiar `test: false` y colocar tus llaves definitivas provistas en el Dashboard de ePayco.
- * - `publicKey`: Llave Pública (P_KEY o PUBLIC_KEY de ePayco)
- * - `privateKey`: Llave Privada
- * - `pKey`: P_KEY del comercio
+ * Seguridad:
+ * - Solo se expone la llave pública (`publicKey`) en el frontend.
+ * - Las llaves privadas (`P_KEY` / `PRIVATE_KEY`) deben gestionarse únicamente en variables de entorno del servidor.
  */
+window.EPAYCO_TEST = false;
+
 window.EPAYCO_CONFIG = {
-  // Credenciales Oficiales de Producción
+  // Llave Pública Oficial de Producción (ePayco)
   publicKey: '13eb3817ffe672d7b10376797e57a082',
-  pKey: '3a7a28b3c17941d4e19a851bb234e3fd02cec3d4',
-  privateKey: '7b3a37a8d7618225a2864015bcd7f2e0',
-  test: true, // Modo Pruebas Activado (Simulador de Pagos)
+  test: false, // Modo Producción Activado (Transacciones reales)
 
   // Parámetros de cobro
   currency: 'COP',
@@ -24,12 +22,18 @@ window.EPAYCO_CONFIG = {
   freeShippingThreshold: 120000,                  // Envío gratis a partir de $120.000 COP
   standardShippingCost: 12000,                    // Tarifa estándar nacional: $12.000 COP
 
-  // URLs de retorno y webhooks
+  // URLs de retorno y webhooks en producción
   get responseUrl() {
-    return window.location.origin + '/checkout/resultado.html';
+    const base = (typeof window !== 'undefined' && window.location && window.location.origin && window.location.origin.startsWith('http'))
+      ? window.location.origin
+      : 'https://tourdelcafe.org';
+    return base + '/checkout/resultado.html';
   },
   get confirmationUrl() {
-    return window.location.origin + '/api/epayco/confirmacion';
+    const base = (typeof window !== 'undefined' && window.location && window.location.origin && window.location.origin.startsWith('http'))
+      ? window.location.origin
+      : 'https://tourdelcafe.org';
+    return base + '/api/epayco/confirmacion';
   },
 
   // Teléfono de soporte o pedidos alternativos por WhatsApp

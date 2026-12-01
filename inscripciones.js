@@ -1694,16 +1694,16 @@
       const totalAmount = prepData.totalAmount;
       const epaycoConfig = window.EPAYCO_CONFIG || {
         publicKey: '13eb3817ffe672d7b10376797e57a082',
-        test: true,
+        test: false,
         currency: 'cop',
         country: 'co',
         lang: 'es',
-        responseUrl: window.location.origin + '/checkout/resultado.html',
-        confirmationUrl: window.location.origin + '/api/epayco/confirmacion'
+        responseUrl: (window.location.origin && window.location.origin.startsWith('http') ? window.location.origin : 'https://tourdelcafe.org') + '/checkout/resultado.html',
+        confirmationUrl: (window.location.origin && window.location.origin.startsWith('http') ? window.location.origin : 'https://tourdelcafe.org') + '/api/epayco/confirmacion'
       };
 
-      // Forzar estrictamente modo pruebas como booleano nativo true
-      epaycoConfig.test = true;
+      // Modo Producción activo estrictamente (test: false)
+      epaycoConfig.test = false;
 
       // 2. Verificar carga de ePayco
       const isLoaded = await ensureEpaycoLoaded();
@@ -1713,7 +1713,7 @@
 
       const handler = window.ePayco.checkout.configure({
         key: epaycoConfig.publicKey,
-        test: true // Booleano nativo explícito estricto
+        test: false // Modo Producción
       });
 
       const optionLabel = STATE.genesisOption === 'vip' ? 'Experiencia VIP' : 'Standard';
@@ -1801,7 +1801,7 @@
         country: (epaycoConfig.country || 'co').toLowerCase(),
         lang: epaycoConfig.lang || 'es',
         external: 'false', // Modal nativo dentro del portal
-        test: true, // Booleano nativo explícito en el objeto data del checkout
+        test: false, // Modo Producción activo en el objeto data del checkout
 
         // Metadatos - Enviar invoiceNumber en extra1 para conciliación directa de pago
         extra1: invoiceNumber,

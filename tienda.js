@@ -14,14 +14,14 @@
   const WHATSAPP_PHONE = '573103297299'; // Teléfono oficial de pedidos Mítico
 
   const getEpaycoConfig = () => window.EPAYCO_CONFIG || {
-    publicKey: '491d6a0b6e992cf924edd8d3d088e8b8',
-    test: true,
+    publicKey: '13eb3817ffe672d7b10376797e57a082',
+    test: false,
     currency: 'COP',
     country: 'CO',
     freeShippingThreshold: 120000,
     standardShippingCost: 12000,
-    responseUrl: window.location.origin + '/checkout/resultado.html',
-    confirmationUrl: window.location.origin + '/api/epayco/confirmacion',
+    responseUrl: (window.location.origin && window.location.origin.startsWith('http') ? window.location.origin : 'https://tourdelcafe.org') + '/checkout/resultado.html',
+    confirmationUrl: (window.location.origin && window.location.origin.startsWith('http') ? window.location.origin : 'https://tourdelcafe.org') + '/api/epayco/confirmacion',
     supportWhatsApp: '573103297299'
   };
 
@@ -583,7 +583,7 @@
     try {
       const handler = window.ePayco.checkout.configure({
         key: config.publicKey,
-        test: Boolean(config.test)
+        test: false
       });
 
       const epaycoPayload = {
@@ -598,8 +598,9 @@
         country: (config.country || 'co').toLowerCase(),
         lang: config.lang || 'es',
 
-        // Modo Modal dentro del sitio
+        // Modo Modal dentro del sitio y Producción
         external: "false",
+        test: false,
 
         // Atributos adicionales para facturación y despacho
         extra1: `Tel: ${customer.phone} | ${customer.docType}: ${customer.doc}`,

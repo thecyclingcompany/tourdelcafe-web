@@ -237,9 +237,9 @@ function validateCoupon(code, totalAmount = 0, event = null) {
         'coffee-ride': 'Genesis Coffee Ride',
         'junior': 'Tour del Café Junior'
       };
-      return { 
-        valid: false, 
-        error: `El cupón "${cleanCode}" es exclusivo para ${eventNames[targetEvent] || targetEvent}.` 
+      return {
+        valid: false,
+        error: `El cupón "${cleanCode}" es exclusivo para ${eventNames[targetEvent] || targetEvent}.`
       };
     }
   }
