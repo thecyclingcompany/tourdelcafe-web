@@ -609,6 +609,27 @@ const server = http.createServer(async (req, res) => {
     }
   }
 
+  // F. POST /api/inscripciones/registrar-cupon-genesis: Sincroniza cupón único 20% generado por trigger de Supabase en tabla de cupones admin
+  if (req.method === 'POST' && decodedUrl === '/api/inscripciones/registrar-cupon-genesis') {
+    try {
+      const body = await parseRequestBody(req);
+      const code = (body.code || '').toString().trim().toUpperCase();
+      if (!code || !code.startsWith('GENESIS-')) {
+        return sendJson(res, 400, { success: false, error: 'Código de cupón Genesis inválido.' });
+      }
+      const registered = couponService.registerGenesisCouponIfMissing(code, {
+        participantName: body.participantName || '',
+        eventTitle: body.eventTitle || 'Genesis Coffee Ride',
+        referenciaPago: body.referenciaPago || ''
+      });
+      console.log(`[API Cupón Genesis] Cupón 20% GF 2028 sincronizado en admin: ${code}`);
+      return sendJson(res, 200, { success: true, coupon: registered });
+    } catch (err) {
+      console.error('[API] Error en /api/inscripciones/registrar-cupon-genesis:', err);
+      return sendJson(res, 500, { success: false, error: err.message });
+    }
+  }
+
   // 4. POST/GET /api/epayco-webhook y /api/epayco/confirmacion: Webhook de confirmación ePayco
   if ((req.method === 'POST' || req.method === 'GET') && (decodedUrl === '/api/epayco-webhook' || decodedUrl === '/api/epayco/confirmacion')) {
     try {
@@ -736,9 +757,26 @@ const server = http.createServer(async (req, res) => {
         });
 
         // Si no existía orden pendiente pero recibimos un pago válido para Genesis por ePayco,
-        // garantizar envío directo del correo de bienvenida hidratando desde Supabase
+        // actualizar Supabase a APROBADA, registrar el cupón generado en admin y enviar correo
         if (!regResult.success && isGenesis && participantEmail) {
-          console.log('[ePayco Webhook Genesis Fallback] Enviando confirmación directa de bienvenida...');
+          console.log('[ePayco Webhook Genesis Fallback] Sincronizando Supabase y enviando confirmación directa...');
+          let fallbackCoupon = null;
+          if (supabaseClient && typeof supabaseClient.actualizarEstadoPago === 'function' && invoiceNumber) {
+            try {
+              const sbUpd = await supabaseClient.actualizarEstadoPago(invoiceNumber, 'APROBADA', refPayco, body.x_amount);
+              const sbRow = sbUpd && Array.isArray(sbUpd.data) && sbUpd.data[0];
+              if (sbRow && sbRow.cupon_generado_gf2028) {
+                fallbackCoupon = sbRow.cupon_generado_gf2028;
+                couponService.registerGenesisCouponIfMissing(fallbackCoupon, {
+                  participantName,
+                  eventTitle: resolvedWebhookMeta.tituloEvento,
+                  referenciaPago: invoiceNumber
+                });
+              }
+            } catch (sbErr) {
+              console.warn('[ePayco Webhook Genesis Fallback Supabase]:', sbErr.message || sbErr);
+            }
+          }
           await emailService.sendGenesisWelcomeEmail({
             toEmail: participantEmail,
             participantName,
@@ -750,7 +788,8 @@ const server = http.createServer(async (req, res) => {
             lugar: resolvedWebhookMeta.lugar,
             textoRegion: resolvedWebhookMeta.textoRegion,
             modality: resolvedWebhookMeta.experiencia,
-            category: resolvedWebhookMeta.experiencia
+            category: resolvedWebhookMeta.experiencia,
+            cuponGenerado: fallbackCoupon
           });
         }
 

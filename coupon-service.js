@@ -299,6 +299,38 @@ function formatCOP(val) {
   return '$ ' + Number(val || 0).toLocaleString('es-CO') + ' COP';
 }
 
+/**
+ * Registra automáticamente un cupón único de 20% generado por el trigger de Supabase
+ * (GENESIS-QUIN### / GENESIS-ANT###) para el Tour del Café Gran Fondo 2028.
+ * Idempotente: si el código ya existe, lo devuelve sin duplicar ni lanzar error.
+ */
+function registerGenesisCouponIfMissing(code, meta = {}) {
+  if (!code) return null;
+  const cleanCode = String(code).trim().toUpperCase();
+  if (!cleanCode) return null;
+
+  const existing = getCoupon(cleanCode);
+  if (existing) {
+    return existing;
+  }
+
+  const participant = (meta.participantName || '').toString().trim();
+  const eventTitle = (meta.eventTitle || 'Genesis Coffee Ride').toString().trim();
+  const desc = participant
+    ? `20% Dto. Gran Fondo 2028 • Pionero ${eventTitle} (${participant})`
+    : `20% Dto. Gran Fondo 2028 • Pionero ${eventTitle}`;
+
+  return createCoupon({
+    code: cleanCode,
+    description: desc,
+    discountPercent: 20,
+    maxUses: 1,
+    expiryDate: null,
+    active: false, // Programado / inactivo hasta la apertura oficial de Gran Fondo 2028
+    applicableEvent: 'gran-fondo'
+  });
+}
+
 module.exports = {
   getAllCoupons,
   getCoupon,
@@ -306,5 +338,6 @@ module.exports = {
   updateCoupon,
   deleteCoupon,
   validateCoupon,
-  redeemCoupon
+  redeemCoupon,
+  registerGenesisCouponIfMissing
 };

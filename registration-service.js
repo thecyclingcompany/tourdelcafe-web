@@ -539,17 +539,38 @@ function processPaidRegistration(invoiceNumber, refPayco, paymentDetails = {}) {
     }
   }
 
-  // Disparar envío de correo a los corredores registrados
-  sendRegistrationEmails(finalRecord).catch(err => {
-    console.error('[RegistrationService] Error enviando correos de inscripción:', err);
-  });
+  // Actualizar estado de pago en Supabase a APROBADA, registrar cupón generado por trigger y enviar correos
+  (async () => {
+    let generatedCoupon = null;
+    if (supabaseClient && typeof supabaseClient.actualizarEstadoPago === 'function') {
+      try {
+        const sbUpdate = await supabaseClient.actualizarEstadoPago(invoiceNumber, 'APROBADA', refPayco, finalRecord.totalAmount);
+        const updatedRow = sbUpdate && Array.isArray(sbUpdate.data) && sbUpdate.data[0];
+        generatedCoupon = updatedRow && updatedRow.cupon_generado_gf2028 ? updatedRow.cupon_generado_gf2028 : null;
+        if (generatedCoupon) {
+          finalRecord.cuponGeneradoGf2028 = generatedCoupon;
+          try {
+            const couponService = require('./coupon-service');
+            const firstRider = finalRecord.participants && finalRecord.participants[0];
+            couponService.registerGenesisCouponIfMissing(generatedCoupon, {
+              participantName: firstRider ? firstRider.fullName : '',
+              eventTitle: finalRecord.eventTitle || finalRecord.routeName || 'Genesis Coffee Ride',
+              referenciaPago: invoiceNumber
+            });
+            console.log(`[RegistrationService] Cupón automático 20% GF 2028 registrado en admin: ${generatedCoupon}`);
+          } catch (cErr) {
+            console.warn('[RegistrationService] Error registrando cupón automático:', cErr.message);
+          }
+        }
+      } catch (err) {
+        console.warn('[RegistrationService Supabase] Error actualizando estado de pago APROBADA:', err.message || err);
+      }
+    }
 
-  // Actualizar estado de pago en Supabase a APROBADA
-  if (supabaseClient && typeof supabaseClient.actualizarEstadoPago === 'function') {
-    supabaseClient.actualizarEstadoPago(invoiceNumber, 'APROBADA', refPayco, finalRecord.totalAmount).catch(err => {
-      console.warn('[RegistrationService Supabase] Error actualizando estado de pago APROBADA:', err.message || err);
+    await sendRegistrationEmails(finalRecord).catch(err => {
+      console.error('[RegistrationService] Error enviando correos de inscripción:', err);
     });
-  }
+  })();
 
   return { success: true, registration: finalRecord };
 }
@@ -844,7 +865,8 @@ async function sendRegistrationEmails(registration) {
         lugar: resolvedMeta.lugar,
         textoRegion: resolvedMeta.textoRegion,
         modality: resolvedMeta.experiencia,
-        category: resolvedMeta.experiencia
+        category: resolvedMeta.experiencia,
+        cuponGenerado: registration.cuponGeneradoGf2028 || null
       });
       dispatchedViaSmtp = Boolean(mailRes && mailRes.success);
     } else {

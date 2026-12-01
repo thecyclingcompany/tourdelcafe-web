@@ -68,10 +68,25 @@ function generarPlantillaGenesisHtml(nombre, orderRef, modalidadOrMeta) {
 
   const meta = eventsConfig.resolveEventExperience(inputMeta);
   const { tituloEvento, lugar, textoRegion, experiencia, isVip, notaCorreo } = meta;
+  const cuponGenerado = (inputMeta.cuponGenerado || inputMeta.cupon_generado_gf2028 || '').toString().trim();
 
   const badgeModalidad = isVip
     ? '⭐ PAQUETE VIP EXCLUSIVO'
     : '☕ MODALIDAD ESENCIAL';
+
+  const cuponSectionHtml = cuponGenerado ? `
+        <!-- Cupón Exclusivo 20% Gran Fondo 2028 -->
+        <div style="background-color: #1C1817; border: 2px solid #D35400; border-radius: 10px; padding: 24px 20px; margin: 26px 0; text-align: center;">
+          <div style="font-size: 11px; letter-spacing: 2px; text-transform: uppercase; color: #D35400; font-weight: 800; margin-bottom: 10px;">
+            TU CÓDIGO EXCLUSIVO • 20% DTO. GRAN FONDO 2028
+          </div>
+          <div style="display: inline-block; background-color: rgba(211, 84, 0, 0.14); border: 1px dashed #D35400; border-radius: 8px; padding: 12px 26px; margin: 6px 0 14px 0; font-family: monospace; font-size: 26px; font-weight: 800; letter-spacing: 3px; color: #ffffff;">
+            ${cuponGenerado}
+          </div>
+          <p style="margin: 0; font-size: 13px; color: #e2dad0; line-height: 1.6;">
+            Por ser parte de nuestra edición fundacional Genesis Coffee Ride, has desbloqueado un 20% de descuento personal para tu inscripción al Tour del Café Gran Fondo 2028. Conserva este código para redimirlo en tourdelcafe.org cuando abramos registros.
+          </p>
+        </div>` : '';
 
   return `<!DOCTYPE html>
 <html lang="es">
@@ -126,7 +141,7 @@ function generarPlantillaGenesisHtml(nombre, orderRef, modalidadOrMeta) {
             <p style="margin: 0; font-size: 13px; color: #e2dad0; line-height: 1.5;">${notaCorreo}</p>
           </div>
         </div>
-
+${cuponSectionHtml}
         <p>Próximamente recibirás detalles de logística, agenda oficial del evento, cronograma de salida y entrega de kits oficiales para que tengas todo listo para tu rodada.</p>
 
         <p>Si tienes alguna duda o inquietud con respecto a tu participación, puedes responder directamente a este correo electrónico (<strong style="color: #d4a373;">info@tourdelcafe.org</strong>) y nuestro equipo te atenderá con gusto.</p>
@@ -213,12 +228,13 @@ async function sendGenesisWelcomeEmail(toEmail, participantName, orderRef, modal
       categoria: toEmail.categoria || toEmail.categoryName || toEmail.category,
       lugar: toEmail.lugar,
       textoRegion: toEmail.textoRegion,
+      cuponGenerado: toEmail.cuponGenerado || toEmail.cupon_generado_gf2028 || null,
       datosAdicionales: toEmail.datosAdicionales || toEmail.datos_adicionales
     };
   }
 
   try {
-    // Consultar registro en Supabase para garantizar coincidencia 100% real de sede y experiencia
+    // Consultar registro en Supabase para garantizar coincidencia 100% real de sede, experiencia y cupón generado
     const sbRecord = await fetchSupabaseRegistrationRecord(extraContext.referenciaPago, ref);
     if (sbRecord) {
       if (!email && sbRecord.email) email = sbRecord.email;
@@ -229,6 +245,7 @@ async function sendGenesisWelcomeEmail(toEmail, participantName, orderRef, modal
         ...extraContext,
         evento: sbRecord.evento || extraContext.evento,
         categoria: sbRecord.categoria || extraContext.categoria,
+        cuponGenerado: sbRecord.cupon_generado_gf2028 || extraContext.cuponGenerado,
         datosAdicionales: {
           ...(extraContext.datosAdicionales || {}),
           ...(sbRecord.datos_adicionales || {})
@@ -247,6 +264,10 @@ async function sendGenesisWelcomeEmail(toEmail, participantName, orderRef, modal
       ...extraContext,
       modality: mod
     });
+    const templatePayload = {
+      ...resolved,
+      cuponGenerado: extraContext.cuponGenerado || null
+    };
 
     const fromSender = `"${resolved.tituloEvento}" <${smtpUser}>`;
 
@@ -255,17 +276,18 @@ async function sendGenesisWelcomeEmail(toEmail, participantName, orderRef, modal
       to: email.toString().trim(),
       replyTo: 'info@tourdelcafe.org',
       subject: `¡Bienvenido al ${resolved.tituloEvento}! - Confirmación de Inscripción`,
-      html: generarPlantillaGenesisHtml(cleanNombre, cleanRef, resolved)
+      html: generarPlantillaGenesisHtml(cleanNombre, cleanRef, templatePayload)
     };
 
     const info = await transporter.sendMail(mailOptions);
-    console.log(`[Genesis Email Success] Correo enviado a ${email} | Evento: ${resolved.tituloEvento} | Lugar: ${resolved.lugar} | Experiencia: ${resolved.experiencia} | Ref: ${cleanRef} | MessageId: ${info.messageId}`);
+    console.log(`[Genesis Email Success] Correo enviado a ${email} | Evento: ${resolved.tituloEvento} | Lugar: ${resolved.lugar} | Experiencia: ${resolved.experiencia} | Cupón GF28: ${templatePayload.cuponGenerado || 'N/A'} | Ref: ${cleanRef} | MessageId: ${info.messageId}`);
     return {
       success: true,
       messageId: info.messageId,
       modality: resolved.experiencia,
       eventTitle: resolved.tituloEvento,
-      lugar: resolved.lugar
+      lugar: resolved.lugar,
+      cuponGenerado: templatePayload.cuponGenerado
     };
   } catch (error) {
     console.error(`[Genesis Email Error] Error enviando correo Genesis a ${email || 'destinatario'}:`, error);

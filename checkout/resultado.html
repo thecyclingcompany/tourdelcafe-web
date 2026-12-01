@@ -394,6 +394,20 @@
                     if (data.amount !== undefined && data.amount !== null) rowsHtml += `<div class="detail-row"><span class="detail-label">Monto Pagado:</span><span class="detail-value highlight">${formatCOP(data.amount)}</span></div>`;
                 }
 
+                const couponCardHtml = (data && data.cuponGeneradoGf2028) ? `
+                    <div style="background-color: #1C1817; border: 2px solid #D35400; border-radius: 10px; padding: 22px 18px; margin: 22px 0; text-align: center;">
+                        <div style="font-size: 11px; letter-spacing: 2px; text-transform: uppercase; color: #D35400; font-weight: 800; margin-bottom: 10px;">
+                            TU CÓDIGO EXCLUSIVO • 20% DTO. GRAN FONDO 2028
+                        </div>
+                        <div style="display: inline-block; background-color: rgba(211, 84, 0, 0.14); border: 1px dashed #D35400; border-radius: 8px; padding: 10px 24px; margin: 4px 0 12px 0; font-family: monospace; font-size: 24px; font-weight: 800; letter-spacing: 3px; color: #ffffff;">
+                            ${data.cuponGeneradoGf2028}
+                        </div>
+                        <p style="margin: 0; font-size: 13px; color: #e2dad0; line-height: 1.55;">
+                            Por ser parte de nuestra edición fundacional Genesis Coffee Ride, has desbloqueado un 20% de descuento personal para tu inscripción al Tour del Café Gran Fondo 2028. Conserva este código para redimirlo en tourdelcafe.org cuando abramos registros.
+                        </p>
+                    </div>
+                ` : '';
+
                 container.innerHTML = `
                     <div class="status-icon-wrapper ${status}">
                         ${iconMap[status] || '•'}
@@ -402,6 +416,7 @@
                     <p class="status-subtitle">${subtitle}</p>
 
                     ${rowsHtml ? `<div class="order-details-table">${rowsHtml}</div>` : ''}
+                    ${couponCardHtml}
 
                     <div class="actions-group">
                         <a href="../tienda.html" class="btn-action-primary">
@@ -501,11 +516,29 @@
                                     ]).then(([sbRow, regData]) => {
                                         const reg = regData && regData.registration;
                                         const meta = resolveRegistrationMeta(sbRow, reg);
+                                        const generatedCoupon = (sbRow && sbRow.cupon_generado_gf2028) || (reg && reg.cuponGeneradoGf2028) || null;
+
+                                        // Registrar automáticamente el cupón 20% GF 2028 en el administrador
+                                        if (generatedCoupon) {
+                                            const riderFullName = sbRow ? `${sbRow.nombres || ''} ${sbRow.apellidos || ''}`.trim() : '';
+                                            fetch('/api/inscripciones/registrar-cupon-genesis', {
+                                                method: 'POST',
+                                                headers: { 'Content-Type': 'application/json' },
+                                                body: JSON.stringify({
+                                                    code: generatedCoupon,
+                                                    referenciaPago: refPago,
+                                                    participantName: riderFullName,
+                                                    eventTitle: meta.tituloEvento
+                                                })
+                                            }).catch(e => console.warn('[Registro Cupón Admin]:', e));
+                                        }
+
                                         const enrichedOrder = {
                                             ...orderInfo,
                                             eventTitle: meta.tituloEvento,
                                             experience: meta.experiencia,
-                                            location: meta.lugar
+                                            location: meta.lugar,
+                                            cuponGeneradoGf2028: generatedCoupon
                                         };
 
                                         renderCard(
