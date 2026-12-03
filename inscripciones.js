@@ -1630,7 +1630,11 @@
   // ==========================================
   // INICIAR CHECKOUT CON EPAYCO
   // ==========================================
+  let isSubmittingPayment = false;
+
   async function submitRegistrationToEpayco() {
+    if (isSubmittingPayment) return;
+
     const check = collectFormData();
     if (!check.valid) {
       showToast(check.errors[0] || 'Por favor completa todos los campos requeridos.', true);
@@ -1638,6 +1642,7 @@
       return;
     }
 
+    isSubmittingPayment = true;
     const payBtn = document.getElementById('btn-checkout-epayco');
     if (payBtn) {
       payBtn.disabled = true;
@@ -1840,18 +1845,22 @@
       console.log('[Inscripciones ePayco] Abriendo modal de pago Genesis:', epaycoPayload);
       handler.open(epaycoPayload);
 
-      // Restaurar botón
-      if (payBtn) {
-        payBtn.disabled = false;
-        payBtn.innerHTML = `
-          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2">
-            <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
-            <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
-          </svg>
-          Proceder al Pago Seguro con ePayco
-        `;
-      }
+      // Mantener bloqueo breve (2.5s) mientras se despliega el modal de ePayco para evitar doble clic en móvil
+      setTimeout(() => {
+        isSubmittingPayment = false;
+        if (payBtn) {
+          payBtn.disabled = false;
+          payBtn.innerHTML = `
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2">
+              <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+              <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+            </svg>
+            Proceder al Pago Seguro con ePayco
+          `;
+        }
+      }, 2500);
     } catch (err) {
+      isSubmittingPayment = false;
       console.error('Error al procesar inscripción:', err);
       showToast(err.message || 'Ocurrió un error. Por favor intenta nuevamente.', true);
       if (payBtn) {

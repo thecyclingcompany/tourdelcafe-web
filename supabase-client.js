@@ -127,11 +127,28 @@
   }
 
   /**
-   * Helper unificado para guardar participantes en la tabla 'inscripciones'
+   * Helper unificado e idempotente para guardar participantes en la tabla 'inscripciones'.
+   * Verifica si la referencia_pago ya existe para evitar duplicados entre frontend y backend.
    */
   async function guardarInscripcion(data) {
     const client = getClient();
     const rows = Array.isArray(data) ? data : [data];
+    const refPago = rows[0] && rows[0].referencia_pago;
+
+    if (refPago) {
+      try {
+        const existing = await client
+          .from('inscripciones')
+          .select('id,referencia_pago')
+          .eq('referencia_pago', refPago);
+        if (existing && !existing.error && Array.isArray(existing.data) && existing.data.length > 0) {
+          return { data: existing.data, error: null, duplicate: true };
+        }
+      } catch (e) {
+        // Si falla la pre-verificación, continuar con el insert normal
+      }
+    }
+
     return client.from('inscripciones').insert(rows);
   }
 

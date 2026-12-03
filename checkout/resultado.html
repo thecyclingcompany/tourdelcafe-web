@@ -489,8 +489,8 @@
                             const epaycoRefId = d.x_ref_payco || refPayco;
                             const amountPaid = parseFloat(d.x_amount) || 0;
 
-                            // Actualizar en Supabase inmediatamente
-                            syncSupabasePayment(refPago, nuevoEstado, epaycoRefId, amountPaid);
+                            // Actualizar en Supabase una sola vez y reutilizar la promesa
+                            const syncPromise = syncSupabasePayment(refPago, nuevoEstado, epaycoRefId, amountPaid);
 
                             const orderInfo = {
                                 invoice: d.x_id_invoice || 'TDC-Orden',
@@ -511,7 +511,7 @@
 
                                 if (isRegistration) {
                                     Promise.all([
-                                        syncSupabasePayment(refPago, nuevoEstado, epaycoRefId, amountPaid),
+                                        syncPromise,
                                         fetch(`/api/inscripciones/consultar?ref=${encodeURIComponent(refPayco)}&invoice=${encodeURIComponent(invoiceStr)}`).then(r => r.json()).catch(() => null)
                                     ]).then(([sbRow, regData]) => {
                                         const reg = regData && regData.registration;
