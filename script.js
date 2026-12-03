@@ -1103,6 +1103,20 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     // Inyectar datos dinámicos en la modal
+    const metaFactsHtml = (vip.nacionalidad || vip.especialidad || vip.apodo) ? `
+      <div class="modal-rider-meta" style="margin: 0 0 18px 0; padding: 14px 16px; background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.1); border-left: 3px solid #f39c12; border-radius: 6px; font-size: 0.92rem; line-height: 1.65;">
+        ${vip.nacionalidad ? `<div><strong style="color: #f39c12;">Nacionalidad:</strong> <span style="color: #f5f2eb;">${vip.nacionalidad}</span></div>` : ''}
+        ${vip.especialidad ? `<div><strong style="color: #f39c12;">Especialidad:</strong> <span style="color: #f5f2eb;">${vip.especialidad}</span></div>` : ''}
+        ${vip.apodo ? `<div><strong style="color: #f39c12;">Apodo:</strong> <em style="color: #e2dad0;">${vip.apodo}</em></div>` : ''}
+      </div>
+    ` : '';
+
+    const quoteHtml = vip.cita ? `
+      <blockquote style="margin: 20px 0 0 0; padding: 14px 18px; border-left: 3px solid #f39c12; background: rgba(243, 156, 18, 0.08); border-radius: 0 6px 6px 0; font-style: italic; color: #f5f2eb; font-size: 0.95rem; line-height: 1.6;">
+        ${vip.cita}
+      </blockquote>
+    ` : '';
+
     modalBody.innerHTML = `
       <div class="modal-grid">
         <div class="modal-sidebar">
@@ -1113,12 +1127,13 @@ document.addEventListener('DOMContentLoaded', () => {
           <span class="modal-rider-role">${vip.rol}</span>
         </div>
         <div class="modal-main">
+          ${metaFactsHtml}
           <div class="modal-bio-section">
             <h4 class="modal-section-title">Biografía</h4>
             <p class="modal-bio-text">${vip.biografiaCompleta}</p>
           </div>
           <div class="modal-logros-section">
-            <h4 class="modal-section-title">Logros y Palmarés</h4>
+            <h4 class="modal-section-title">Logros destacados</h4>
             <ul class="modal-logros-list">
               ${vip.logros.map(logro => `
                 <li>
@@ -1128,6 +1143,7 @@ document.addEventListener('DOMContentLoaded', () => {
               `).join('')}
             </ul>
           </div>
+          ${quoteHtml}
         </div>
       </div>
     `;

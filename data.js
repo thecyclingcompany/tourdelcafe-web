@@ -220,6 +220,26 @@ export const eventData = {
   
   invitadosVIP: [
     {
+      id: 'tom-dumoulin',
+      nombre: 'Tom Dumoulin',
+      rol: 'Leyenda WorldTour',
+      nacionalidad: 'Países Bajos',
+      especialidad: 'Contrarreloj, Grandes Vueltas y Escalador',
+      apodo: 'La Mariposa de Maastricht',
+      resenaCorta: 'Campeón del Giro de Italia 2017, Campeón Mundial de Contrarreloj y doble medallista olímpico.',
+      biografiaCompleta: 'Tom Dumoulin revolucionó el ciclismo neerlandés al romper una sequía de 37 años sin títulos de Grandes Vueltas para su país tras conquistar el Giro de Italia en 2017. Especialista supremo en la lucha contra el crono y dueño de una potencia sostenida envidiable en la alta montaña, se consolidó como uno de los vueltómanos más completos y elegantes de su generación. Retirado del pelotón profesional en 2022, dejó una huella imborrable por su honestidad competitiva, su estilo depurado sobre la bicicleta y su capacidad para brillar en los escenarios más exigentes del mundo.',
+      cita: '«Tom simboliza la elegancia, la precisión cronométrica y la fortaleza mental para conquistar tanto las cumbres más duras como las pruebas contra el reloj.»',
+      logros: [
+        '<strong>Giro de Italia:</strong> Campeón general (2017), subcampeón (2018) y 4 victorias de etapa.',
+        '<strong>Tour de Francia:</strong> Subcampeón general (2018) y 3 victorias de etapa (incluyendo triunfos en alta montaña en Andorra y en contrarreloj).',
+        '<strong>La Vuelta a España:</strong> 2 victorias de etapa y Premio de la Combatividad (2015).',
+        '<strong>Juegos Olímpicos:</strong> Doble Medalla de Plata en Contrarreloj Individual (Río 2016 y Tokio 2020).',
+        '<strong>Campeonatos del Mundo y Nacionales:</strong> Campeón Mundial de Contrarreloj (Bergen 2017) y 4 veces Campeón Nacional de Contrarreloj de los Países Bajos.'
+      ],
+      fotoPerfil: 'assets/tom dumoulin.jpg',
+      fotoCarrera: 'assets/tom-tt-tdc.jpg'
+    },
+    {
       id: 'marianne-vos',
       nombre: 'Marianne Vos',
       rol: 'Leyenda WorldTour',

@@ -713,44 +713,17 @@
                                 <div class="ride-detail-info-block genesis-guests-block">
                                     <h3 class="ride-detail-info-title">Invitados Especiales</h3>
                                     <div class="genesis-guests-grid">
-                                        <!-- Invitado 1: Silueta Teaser -->
-                                        <div class="genesis-guest-card genesis-guest-teaser">
-                                            <div class="genesis-guest-img-wrapper genesis-silhouette-wrapper">
-                                                <div class="genesis-silhouette-box">
-                                                    <svg class="genesis-silhouette-svg" viewBox="0 0 140 140"
-                                                        fill="none" xmlns="http://www.w3.org/2000/svg">
-                                                        <defs>
-                                                            <linearGradient id="silGrad1" x1="0%" y1="0%" x2="100%"
-                                                                y2="100%">
-                                                                <stop offset="0%" stop-color="#f39c12"
-                                                                    stop-opacity="0.32" />
-                                                                <stop offset="100%" stop-color="#ffffff"
-                                                                    stop-opacity="0.08" />
-                                                            </linearGradient>
-                                                            <radialGradient id="glowGrad1" cx="50%" cy="45%" r="50%">
-                                                                <stop offset="0%"
-                                                                    stop-color="rgba(243, 156, 18, 0.22)" />
-                                                                <stop offset="100%" stop-color="rgba(0, 0, 0, 0)" />
-                                                            </radialGradient>
-                                                        </defs>
-                                                        <circle cx="70" cy="70" r="68" fill="url(#glowGrad1)" />
-                                                        <path
-                                                            d="M70 28 C55 28 45 38 45 52 C45 61 50 68 57 72 C41 78 30 92 28 110 C27 114 30 117 34 117 H106 C110 117 113 114 112 110 C110 92 99 78 83 72 C90 68 95 61 95 52 C95 38 85 28 70 28 Z"
-                                                            fill="url(#silGrad1)" />
-                                                        <path d="M52 48 C58 44 82 44 88 48 C85 55 55 55 52 48 Z"
-                                                            fill="rgba(243, 156, 18, 0.45)" />
-                                                        <path
-                                                            d="M47 38 C56 30 84 30 93 38 C90 32 80 26 70 26 C60 26 50 32 47 38 Z"
-                                                            fill="rgba(243, 156, 18, 0.3)" />
-                                                    </svg>
-                                                    <div class="silhouette-mystery-pill">Próximamente</div>
-                                                </div>
+                                        <!-- Invitado 1: Tom Dumoulin -->
+                                        <div class="genesis-guest-card">
+                                            <div class="genesis-guest-img-wrapper">
+                                                <img src="assets/tom dumoulin.jpg" alt="Tom Dumoulin"
+                                                    class="genesis-guest-img" loading="lazy">
                                             </div>
                                             <div class="genesis-guest-info">
-                                                <h4 class="genesis-guest-name">Próximamente</h4>
+                                                <h4 class="genesis-guest-name">Tom Dumoulin</h4>
                                                 <div class="genesis-guest-role">Leyenda WorldTour</div>
-                                                <button type="button" class="genesis-guest-btn disabled" disabled
-                                                    aria-disabled="true">Ver Perfil y Palmarés →</button>
+                                                <button type="button" class="genesis-guest-btn btn-ver-mas"
+                                                    data-id="tom-dumoulin">Ver Perfil y Palmarés →</button>
                                             </div>
                                         </div>
                                         <!-- Invitado 2: Silueta Teaser -->
@@ -799,25 +772,29 @@
                             <div class="ride-detail-right">
                                 <div class="ride-detail-info-block">
                                     <h3 class="ride-detail-info-title">Experiencias</h3>
-                                    <h4 style="color: var(--color-accent-light, #f39c12); font-size: 0.95rem; font-weight: 700; letter-spacing: 0.04em; margin: 0 0 10px 0;">
+                                    <h4
+                                        style="color: var(--color-accent-light, #f39c12); font-size: 0.95rem; font-weight: 700; letter-spacing: 0.04em; margin: 0 0 10px 0;">
                                         EXPERIENCIA GENESIS VIP (cupos limitados).
                                     </h4>
                                     <ul class="ride-detail-activities-list" style="margin-bottom: 18px;">
-                                        <li class="ride-detail-activity-item">Miércoles 10 de Febrero: Inmersión cafetera</li>
-                                        <li class="ride-detail-activity-item">Jueves 11 de Febrero: Coffee Ride VIP + Catación de orígenes + Cena.</li>
+                                        <li class="ride-detail-activity-item">Miércoles 10 de Febrero: Inmersión
+                                            cafetera</li>
+                                        <li class="ride-detail-activity-item">Jueves 11 de Febrero: Coffee Ride VIP +
+                                            Catación de orígenes + Cena.</li>
                                     </ul>
-                                    <h4 style="color: var(--color-accent-light, #f39c12); font-size: 0.95rem; font-weight: 700; letter-spacing: 0.04em; margin: 0 0 10px 0;">
+                                    <h4
+                                        style="color: var(--color-accent-light, #f39c12); font-size: 0.95rem; font-weight: 700; letter-spacing: 0.04em; margin: 0 0 10px 0;">
                                         EXPERIENCIA ORIGEN:
                                     </h4>
                                     <ul class="ride-detail-activities-list">
-                                        <li class="ride-detail-activity-item">Viernes 12 de Febrero: Origen Coffee Ride.</li>
+                                        <li class="ride-detail-activity-item">Viernes 12 de Febrero: Origen Coffee Ride.
+                                        </li>
                                     </ul>
                                 </div>
                                 <div class="ride-detail-info-block">
                                     <h3 class="ride-detail-info-title">Inscripciones</h3>
                                     <div class="genesis-options-btn-grid">
-                                        <button type="button" class="btn-genesis-plan"
-                                            id="btn-open-genesis-standard">
+                                        <button type="button" class="btn-genesis-plan" id="btn-open-genesis-standard">
                                             <span class="plan-btn-stage genesis-index-stage"
                                                 id="genesis-stage-label-standard">Etapa Chapola</span>
                                             <span class="plan-btn-title">Experiencia Origen</span>
@@ -941,44 +918,17 @@
                                 <div class="ride-detail-info-block genesis-guests-block">
                                     <h3 class="ride-detail-info-title">Invitados Especiales</h3>
                                     <div class="genesis-guests-grid">
-                                        <!-- Invitado 1: Silueta Teaser -->
-                                        <div class="genesis-guest-card genesis-guest-teaser">
-                                            <div class="genesis-guest-img-wrapper genesis-silhouette-wrapper">
-                                                <div class="genesis-silhouette-box">
-                                                    <svg class="genesis-silhouette-svg" viewBox="0 0 140 140"
-                                                        fill="none" xmlns="http://www.w3.org/2000/svg">
-                                                        <defs>
-                                                            <linearGradient id="silGrad3" x1="0%" y1="0%" x2="100%"
-                                                                y2="100%">
-                                                                <stop offset="0%" stop-color="#f39c12"
-                                                                    stop-opacity="0.32" />
-                                                                <stop offset="100%" stop-color="#ffffff"
-                                                                    stop-opacity="0.08" />
-                                                            </linearGradient>
-                                                            <radialGradient id="glowGrad3" cx="50%" cy="45%" r="50%">
-                                                                <stop offset="0%"
-                                                                    stop-color="rgba(243, 156, 18, 0.22)" />
-                                                                <stop offset="100%" stop-color="rgba(0, 0, 0, 0)" />
-                                                            </radialGradient>
-                                                        </defs>
-                                                        <circle cx="70" cy="70" r="68" fill="url(#glowGrad3)" />
-                                                        <path
-                                                            d="M70 28 C55 28 45 38 45 52 C45 61 50 68 57 72 C41 78 30 92 28 110 C27 114 30 117 34 117 H106 C110 117 113 114 112 110 C110 92 99 78 83 72 C90 68 95 61 95 52 C95 38 85 28 70 28 Z"
-                                                            fill="url(#silGrad3)" />
-                                                        <path d="M52 48 C58 44 82 44 88 48 C85 55 55 55 52 48 Z"
-                                                            fill="rgba(243, 156, 18, 0.45)" />
-                                                        <path
-                                                            d="M47 38 C56 30 84 30 93 38 C90 32 80 26 70 26 C60 26 50 32 47 38 Z"
-                                                            fill="rgba(243, 156, 18, 0.3)" />
-                                                    </svg>
-                                                    <div class="silhouette-mystery-pill">Próximamente</div>
-                                                </div>
+                                        <!-- Invitado 1: Tom Dumoulin -->
+                                        <div class="genesis-guest-card">
+                                            <div class="genesis-guest-img-wrapper">
+                                                <img src="assets/tom dumoulin.jpg" alt="Tom Dumoulin"
+                                                    class="genesis-guest-img" loading="lazy">
                                             </div>
                                             <div class="genesis-guest-info">
-                                                <h4 class="genesis-guest-name">Próximamente</h4>
+                                                <h4 class="genesis-guest-name">Tom Dumoulin</h4>
                                                 <div class="genesis-guest-role">Leyenda WorldTour</div>
-                                                <button type="button" class="genesis-guest-btn disabled" disabled
-                                                    aria-disabled="true">Ver Perfil y Palmarés →</button>
+                                                <button type="button" class="genesis-guest-btn btn-ver-mas"
+                                                    data-id="tom-dumoulin">Ver Perfil y Palmarés →</button>
                                             </div>
                                         </div>
                                         <!-- Invitado 2: Silueta Teaser -->
@@ -1027,17 +977,21 @@
                             <div class="ride-detail-right">
                                 <div class="ride-detail-info-block">
                                     <h3 class="ride-detail-info-title">Experiencias</h3>
-                                    <h4 style="color: var(--color-accent-light, #f39c12); font-size: 0.95rem; font-weight: 700; letter-spacing: 0.04em; margin: 0 0 10px 0;">
+                                    <h4
+                                        style="color: var(--color-accent-light, #f39c12); font-size: 0.95rem; font-weight: 700; letter-spacing: 0.04em; margin: 0 0 10px 0;">
                                         EXPERIENCIA GENESIS VIP (cupos limitados).
                                     </h4>
                                     <ul class="ride-detail-activities-list" style="margin-bottom: 18px;">
-                                        <li class="ride-detail-activity-item">sábado 13 de febrero: Coffee Ride VIP + Catación de Orígenes.</li>
+                                        <li class="ride-detail-activity-item">sábado 13 de febrero: Coffee Ride VIP +
+                                            Catación de Orígenes.</li>
                                     </ul>
-                                    <h4 style="color: var(--color-accent-light, #f39c12); font-size: 0.95rem; font-weight: 700; letter-spacing: 0.04em; margin: 0 0 10px 0;">
+                                    <h4
+                                        style="color: var(--color-accent-light, #f39c12); font-size: 0.95rem; font-weight: 700; letter-spacing: 0.04em; margin: 0 0 10px 0;">
                                         EXPERIENCIA ARRIEROS:
                                     </h4>
                                     <ul class="ride-detail-activities-list">
-                                        <li class="ride-detail-activity-item">Domingo 14 de febrero: Arrieros Coffee Ride.</li>
+                                        <li class="ride-detail-activity-item">Domingo 14 de febrero: Arrieros Coffee
+                                            Ride.</li>
                                     </ul>
                                 </div>
                                 <div class="ride-detail-info-block">
@@ -1053,7 +1007,8 @@
                                             </div>
                                             <span class="plan-btn-cta">Ver qué incluye →</span>
                                         </button>
-                                        <button type="button" class="btn-genesis-plan btn-genesis-plan-vip js-open-arrieros-vip"
+                                        <button type="button"
+                                            class="btn-genesis-plan btn-genesis-plan-vip js-open-arrieros-vip"
                                             id="btn-open-arrieros-vip">
                                             <span class="plan-btn-stage genesis-index-stage"
                                                 id="arrieros-stage-label-vip">Etapa Chapola</span>
@@ -2938,15 +2893,16 @@
                 </div>
                 <div class="genesis-modal-actions">
                     <a href="javascript:void(0)" class="btn-genesis-brochure vip">Descarga el Brochure VIP</a>
-                    <a href="inscripciones.html?event=genesis-arrieros&option=vip" class="btn-genesis-cta vip">Inscríbete Ya</a>
+                    <a href="inscripciones.html?event=genesis-arrieros&option=vip"
+                        class="btn-genesis-cta vip">Inscríbete Ya</a>
                 </div>
             </div>
         </div>
     </div>
 
     <!-- ARCHIVOS DE JAVASCRIPT -->
-    <script src="data.js" type="module" defer></script>
-    <script src="script.js?v=20261126" defer></script>
+    <script src="data.js?v=20261203" type="module" defer></script>
+    <script src="script.js?v=20261203" defer></script>
 
     <!-- MODAL B2B: RESERVA ESPACIO EXPO TDC -->
     <div id="modal-b2b-expo" class="b2b-modal-overlay">
@@ -3095,9 +3051,12 @@
             <div class="b2b-modal-body">
                 <div class="b2b-info-block">
                     <ul class="b2b-info-list">
-                        <li><strong>LUGAR / LOCATION:</strong> <span class="b2b-highlight">Próximamente / Coming Soon</span></li>
-                        <li><strong>FECHAS / DATES:</strong> <span class="b2b-highlight">Próximamente / Coming Soon</span></li>
-                        <li><strong>ACTIVIDADES / ACTIVITIES:</strong> <span class="b2b-highlight">Próximamente / Coming Soon</span></li>
+                        <li><strong>LUGAR / LOCATION:</strong> <span class="b2b-highlight">Próximamente / Coming
+                                Soon</span></li>
+                        <li><strong>FECHAS / DATES:</strong> <span class="b2b-highlight">Próximamente / Coming
+                                Soon</span></li>
+                        <li><strong>ACTIVIDADES / ACTIVITIES:</strong> <span class="b2b-highlight">Próximamente / Coming
+                                Soon</span></li>
                     </ul>
                 </div>
 
@@ -3118,7 +3077,8 @@
                             </label>
                             <input type="text" id="b2b-roaster-fullname" name="nombre_contacto" class="b2b-form-control"
                                 required placeholder="Ej. Ana María Gómez / e.g. John Doe">
-                            <span class="error-msg">Por favor ingresa tu nombre de contacto / Please enter your full name.</span>
+                            <span class="error-msg">Por favor ingresa tu nombre de contacto / Please enter your full
+                                name.</span>
                         </div>
                         <div class="b2b-form-group">
                             <label for="b2b-roaster-company">
@@ -3127,7 +3087,8 @@
                             </label>
                             <input type="text" id="b2b-roaster-company" name="empresa" class="b2b-form-control" required
                                 placeholder="Ej. Café Origen Andino / e.g. Nordic Approach Coffee">
-                            <span class="error-msg">Por favor ingresa la empresa / Please enter your company or roastery name.</span>
+                            <span class="error-msg">Por favor ingresa la empresa / Please enter your company or roastery
+                                name.</span>
                         </div>
 
                         <!-- Ubicación Geográfica: País, Estado / Provincia, Ciudad -->
@@ -3168,7 +3129,8 @@
                                 </label>
                                 <input type="email" id="b2b-roaster-email" name="email" class="b2b-form-control"
                                     required placeholder="Ej. ana@tostaduria.com / e.g. hello@roastery.com">
-                                <span class="error-msg">Por favor ingresa un correo electrónico válido / Please enter a valid email address.</span>
+                                <span class="error-msg">Por favor ingresa un correo electrónico válido / Please enter a
+                                    valid email address.</span>
                             </div>
                             <div class="b2b-form-group">
                                 <label for="b2b-roaster-phone">
@@ -3229,7 +3191,8 @@
                                                     <polyline points="1.5 5 4.5 8 10.5 2"></polyline>
                                                 </svg>
                                             </span>
-                                            <span class="pill-text">Tostado en Origen <span class="pill-en">(Roasted at Origin)</span></span>
+                                            <span class="pill-text">Tostado en Origen <span class="pill-en">(Roasted at
+                                                    Origin)</span></span>
                                         </span>
                                     </label>
                                 </div>
@@ -3270,7 +3233,8 @@
                                                     <polyline points="1.5 5 4.5 8 10.5 2"></polyline>
                                                 </svg>
                                             </span>
-                                            <span class="pill-text">Natural <span class="pill-en">(Natural)</span></span>
+                                            <span class="pill-text">Natural <span
+                                                    class="pill-en">(Natural)</span></span>
                                         </span>
                                     </label>
                                 </div>
@@ -3291,7 +3255,8 @@
                                                 <polyline points="1.5 5 4.5 8 10.5 2"></polyline>
                                             </svg>
                                         </span>
-                                        <span class="pill-text">90 a 100 puntos <span class="pill-en">(90–100 pts)</span></span>
+                                        <span class="pill-text">90 a 100 puntos <span class="pill-en">(90–100
+                                                pts)</span></span>
                                     </span>
                                 </label>
                                 <label class="b2b-pill-choice">
@@ -3302,7 +3267,8 @@
                                                 <polyline points="1.5 5 4.5 8 10.5 2"></polyline>
                                             </svg>
                                         </span>
-                                        <span class="pill-text">85 a 89.9 puntos <span class="pill-en">(85–89.9 pts)</span></span>
+                                        <span class="pill-text">85 a 89.9 puntos <span class="pill-en">(85–89.9
+                                                pts)</span></span>
                                     </span>
                                 </label>
                                 <label class="b2b-pill-choice">
@@ -3313,7 +3279,8 @@
                                                 <polyline points="1.5 5 4.5 8 10.5 2"></polyline>
                                             </svg>
                                         </span>
-                                        <span class="pill-text">80 a 84.9 puntos <span class="pill-en">(80–84.9 pts)</span></span>
+                                        <span class="pill-text">80 a 84.9 puntos <span class="pill-en">(80–84.9
+                                                pts)</span></span>
                                     </span>
                                 </label>
                                 <label class="b2b-pill-choice">
@@ -3324,7 +3291,8 @@
                                                 <polyline points="1.5 5 4.5 8 10.5 2"></polyline>
                                             </svg>
                                         </span>
-                                        <span class="pill-text">Menos de 80 puntos <span class="pill-en">(Below 80 pts)</span></span>
+                                        <span class="pill-text">Menos de 80 puntos <span class="pill-en">(Below 80
+                                                pts)</span></span>
                                     </span>
                                 </label>
                             </div>
