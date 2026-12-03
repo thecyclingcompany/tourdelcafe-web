@@ -7551,4 +7551,52 @@ footer,
   opacity: 1 !important;
   visibility: visible !important;
 }
+
+/* ==========================================
+   MODAL BILINGÜE (ES/EN) - ROASTER'S LOUNGE
+   ========================================== */
+#modal-b2b-roasters .roasters-subtitle-en {
+  margin: 6px 0 0 0;
+  font-size: 0.95rem;
+  font-style: italic;
+  font-weight: 500;
+  color: #A39E98;
+  letter-spacing: 0.02em;
+}
+
+#modal-b2b-roasters .roasters-form-subtitle-en {
+  margin: -6px 0 12px 0;
+  font-size: 0.88rem;
+  font-style: italic;
+  font-weight: 500;
+  color: #A39E98;
+}
+
+#modal-b2b-roasters .roasters-intro-en {
+  display: block;
+  margin-top: 6px;
+  font-size: 0.85rem;
+  font-style: italic;
+  color: #A39E98;
+  line-height: 1.5;
+}
+
+#modal-b2b-roasters .b2b-form-group > label .label-en {
+  display: block;
+  margin-top: 2px;
+  font-size: 0.76rem;
+  font-style: italic;
+  font-weight: 400;
+  color: #A39E98;
+  letter-spacing: 0.01em;
+}
+
+#modal-b2b-roasters .pill-en {
+  font-style: italic;
+  font-weight: 400;
+  color: #A39E98;
+  font-size: 0.86em;
+  margin-left: 2px;
+}
+
 
