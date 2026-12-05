@@ -251,6 +251,15 @@ const server = http.createServer(async (req, res) => {
   }
   const lowerPath = decodedUrl.toLowerCase();
 
+  // Enlace corto compartible para el Brochure Oficial de Genesis Coffee Rides 2027
+  if (lowerPath === '/genesis-brochure' || lowerPath === '/genesis-brochure/') {
+    res.writeHead(302, {
+      'Location': '/assets/genesis%20coffee%20rides%20-%20tour%20del%20cafe%202027.pdf',
+      'Cache-Control': 'public, max-age=3600'
+    });
+    return res.end();
+  }
+
   // Fast-fail de seguridad para escaneos de bots comunes (.php, wp-admin, xmlrpc, .env, git, etc.)
   // Responde de forma instantánea (<1ms) con 404 Not Found y cabeceras de caché para que el proxy/edge no sature Node.js
   if (
