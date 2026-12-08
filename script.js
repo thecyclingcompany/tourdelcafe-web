@@ -2700,5 +2700,65 @@ document.addEventListener('DOMContentLoaded', () => {
 
   initWelcomeModal();
 
+  // =========================================================================
+  // MODAL LIGHTBOX PARA ALTIMETRÍAS (GENESIS COFFEE RIDES)
+  // =========================================================================
+  const initAltimetryLightbox = () => {
+    const lightboxModal = document.getElementById('altimetry-lightbox-modal');
+    const lightboxImg = document.getElementById('altimetry-lightbox-img');
+    const lightboxTitle = document.getElementById('altimetry-lightbox-title');
+    const lightboxClose = document.getElementById('altimetry-lightbox-close');
+    const triggers = document.querySelectorAll('.altimetry-zoom-trigger');
+
+    if (!lightboxModal || !lightboxImg || triggers.length === 0) return;
+
+    const openLightbox = (src, title, alt) => {
+      lightboxImg.src = src;
+      lightboxImg.alt = alt || title || 'Altimetría ampliada';
+      if (lightboxTitle) {
+        lightboxTitle.textContent = title || 'Recorrido & Altimetría';
+      }
+      lightboxModal.classList.add('active');
+      lightboxModal.setAttribute('aria-hidden', 'false');
+      document.body.style.overflow = 'hidden';
+    };
+
+    const closeLightbox = () => {
+      lightboxModal.classList.remove('active');
+      lightboxModal.setAttribute('aria-hidden', 'true');
+      document.body.style.overflow = '';
+    };
+
+    triggers.forEach((trigger) => {
+      trigger.addEventListener('click', () => {
+        const imgEl = trigger.querySelector('img');
+        const src = trigger.getAttribute('data-lightbox-src') || (imgEl ? imgEl.getAttribute('src') : '');
+        const title = trigger.getAttribute('data-lightbox-title') || 'Recorrido & Altimetría';
+        const alt = imgEl ? imgEl.getAttribute('alt') : title;
+        if (src) {
+          openLightbox(src, title, alt);
+        }
+      });
+    });
+
+    if (lightboxClose) {
+      lightboxClose.addEventListener('click', closeLightbox);
+    }
+
+    lightboxModal.addEventListener('click', (e) => {
+      if (e.target === lightboxModal) {
+        closeLightbox();
+      }
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && lightboxModal.classList.contains('active')) {
+        closeLightbox();
+      }
+    });
+  };
+
+  initAltimetryLightbox();
+
 });
 

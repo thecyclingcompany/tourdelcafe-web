@@ -10,7 +10,7 @@
     <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
     <link rel="icon" type="image/png" href="/apple-touch-icon.png">
     <link rel="shortcut icon" href="/favicon.ico">
-    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="styles.css?v=20261208b">
     <link rel="stylesheet" href="tienda.css">
 </head>
 
@@ -788,9 +788,18 @@
                                 </div>
                                 <div class="ride-detail-route-section">
                                     <h3 class="ride-detail-route-title">Recorrido &amp; Altimetría</h3>
-                                    <div style="border-radius: 10px; overflow: hidden; border: 1px solid rgba(255, 255, 255, 0.12); box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);">
-                                        <img src="assets/altimetria el origen.png"
+                                    <button type="button" class="altimetry-zoom-trigger"
+                                        data-lightbox-src="assets/altimetria origen.png"
+                                        data-lightbox-title="Recorrido &amp; Altimetría • Genesis Coffee Ride – El Origen"
+                                        aria-label="Ampliar imagen de Recorrido y Altimetría Genesis Coffee Ride – El Origen">
+                                        <img src="assets/altimetria origen.png"
                                             alt="Recorrido y Altimetría Genesis Coffee Ride – El Origen" loading="lazy"
+                                            class="altimetry-zoom-img">
+                                        <span class="altimetry-zoom-badge">🔍 Clic para ampliar</span>
+                                    </button>
+                                    <div class="altimetry-info-card">
+                                        <img src="assets/info origen.png"
+                                            alt="Información de Recorrido Genesis Coffee Ride – El Origen" loading="lazy"
                                             style="width: 100%; height: auto; display: block;">
                                     </div>
                                 </div>
@@ -1001,9 +1010,18 @@
                                 </div>
                                 <div class="ride-detail-route-section">
                                     <h3 class="ride-detail-route-title">Recorrido &amp; Altimetría</h3>
-                                    <div style="border-radius: 10px; overflow: hidden; border: 1px solid rgba(255, 255, 255, 0.12); box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);">
+                                    <button type="button" class="altimetry-zoom-trigger"
+                                        data-lightbox-src="assets/altimetria arrieros.png"
+                                        data-lightbox-title="Recorrido &amp; Altimetría • Genesis Coffee Ride – Arrieros"
+                                        aria-label="Ampliar imagen de Recorrido y Altimetría Genesis Coffee Ride – Arrieros">
                                         <img src="assets/altimetria arrieros.png"
                                             alt="Recorrido y Altimetría Genesis Coffee Ride – Arrieros" loading="lazy"
+                                            class="altimetry-zoom-img">
+                                        <span class="altimetry-zoom-badge">🔍 Clic para ampliar</span>
+                                    </button>
+                                    <div class="altimetry-info-card">
+                                        <img src="assets/info arrieros.png"
+                                            alt="Información de Recorrido Genesis Coffee Ride – Arrieros" loading="lazy"
                                             style="width: 100%; height: auto; display: block;">
                                     </div>
                                 </div>
@@ -2935,9 +2953,24 @@
         </div>
     </div>
 
+    <!-- MODAL LIGHTBOX: ALTIMETRÍA AMPLIADA -->
+    <div id="altimetry-lightbox-modal" class="altimetry-lightbox-overlay" role="dialog" aria-modal="true"
+        aria-labelledby="altimetry-lightbox-title" aria-hidden="true">
+        <div class="altimetry-lightbox-dialog">
+            <div class="altimetry-lightbox-header">
+                <h3 id="altimetry-lightbox-title" class="altimetry-lightbox-title">Recorrido &amp; Altimetría</h3>
+                <button type="button" id="altimetry-lightbox-close" class="altimetry-lightbox-close"
+                    aria-label="Cerrar imagen ampliada">&times;</button>
+            </div>
+            <div class="altimetry-lightbox-body">
+                <img id="altimetry-lightbox-img" src="" alt="Altimetría ampliada" class="altimetry-lightbox-img">
+            </div>
+        </div>
+    </div>
+
     <!-- ARCHIVOS DE JAVASCRIPT -->
     <script src="data.js?v=20261203" type="module" defer></script>
-    <script src="script.js?v=20261208" defer></script>
+    <script src="script.js?v=20261208b" defer></script>
 
     <!-- MODAL B2B: RESERVA ESPACIO EXPO TDC -->
     <div id="modal-b2b-expo" class="b2b-modal-overlay">
