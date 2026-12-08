@@ -1985,6 +1985,25 @@ document.addEventListener('DOMContentLoaded', () => {
       });
     });
 
+    // Apertura directa por enlace compartible (?modal=roasters-lounge o #modal-b2b-roasters / #roasters-lounge)
+    const checkRoastersDeepLink = () => {
+      try {
+        const hash = (window.location.hash || '').toLowerCase();
+        const params = new URLSearchParams(window.location.search);
+        const modalParam = (params.get('modal') || '').toLowerCase();
+        if (
+          hash === '#modal-b2b-roasters' ||
+          hash === '#roasters-lounge' ||
+          modalParam === 'roasters-lounge' ||
+          modalParam === 'roasters'
+        ) {
+          openModal(modalRoasters);
+        }
+      } catch (_) {}
+    };
+    checkRoastersDeepLink();
+    window.addEventListener('hashchange', checkRoastersDeepLink);
+
     // Attach close triggers
     closeButtons.forEach(btn => {
       btn.addEventListener('click', (e) => {
@@ -2664,7 +2683,9 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // Auto-mostrar al cargar el Index
     const currentHash = window.location.hash;
-    const isDirectDeepLink = currentHash && currentHash !== '#inicio' && currentHash !== '#';
+    const urlParams = new URLSearchParams(window.location.search);
+    const hasModalParam = Boolean(urlParams.get('modal'));
+    const isDirectDeepLink = (currentHash && currentHash !== '#inicio' && currentHash !== '#') || hasModalParam;
 
     if (!isDirectDeepLink) {
       setTimeout(() => {

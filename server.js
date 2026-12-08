@@ -260,6 +260,15 @@ const server = http.createServer(async (req, res) => {
     return res.end();
   }
 
+  // Enlace directo compartible para la modal "Reserva Espacio Roaster's Lounge TDC"
+  if (lowerPath === '/roasters-lounge' || lowerPath === '/roasters-lounge/') {
+    res.writeHead(302, {
+      'Location': '/?modal=roasters-lounge#modal-b2b-roasters',
+      'Cache-Control': 'no-cache'
+    });
+    return res.end();
+  }
+
   // Fast-fail de seguridad para escaneos de bots comunes (.php, wp-admin, xmlrpc, .env, git, etc.)
   // Responde de forma instantánea (<1ms) con 404 Not Found y cabeceras de caché para que el proxy/edge no sature Node.js
   if (
