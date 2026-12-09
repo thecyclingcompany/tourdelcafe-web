@@ -862,7 +862,7 @@
             <input type="checkbox" id="terms-p-${i}" class="field-termsAccepted" ${existing.termsAccepted ? 'checked' : ''} required>
             <label for="terms-p-${i}" class="terms-text">
               He leído y acepto el reglamento oficial del Tour del Café Gran Fondo 2027, la política de tratamiento de datos y la 
-              <a href="assets/clasificaciones-categorias-y-premiacion-tdc-2027.pdf" target="_blank" rel="noopener">exoneración médica y liberación de responsabilidad</a>. Certifico que la información provista es verídica. <span class="req">*</span>
+              <a href="assets/liberaci%C3%B3n%20de%20responsabilidades%20genesis%20coffee%20rides.pdf" target="_blank" rel="noopener">exoneración médica y liberación de responsabilidad</a>. Certifico que la información provista es verídica. <span class="req">*</span>
             </label>
           </div>
         </div>
