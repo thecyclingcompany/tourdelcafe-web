@@ -9,7 +9,7 @@
   },
   "dependencies": {
     "jimp": "^1.6.1",
-    "nodemailer": "^10.0.11"
+    "nodemailer": "^11.4.1"
   },
   "overrides": {
     "zod": "^4.6.6"
