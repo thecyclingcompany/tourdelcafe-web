@@ -845,6 +845,34 @@
     }
 
     /* Badges de Coffee Ride */
+    .badge-sede-origen {
+      background: rgba(61, 74, 62, 0.55);
+      border: 1px solid rgba(114, 152, 118, 0.55);
+      color: #d3ead5;
+      padding: 4px 9px;
+      border-radius: 5px;
+      font-size: 11px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      white-space: nowrap;
+    }
+
+    .badge-sede-arrieros {
+      background: rgba(68, 92, 118, 0.42);
+      border: 1px solid rgba(122, 162, 204, 0.5);
+      color: #cfe3f8;
+      padding: 4px 9px;
+      border-radius: 5px;
+      font-size: 11px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      white-space: nowrap;
+    }
+
     .badge-cr-vip {
       background: linear-gradient(135deg, rgba(243, 156, 18, 0.25) 0%, rgba(211, 84, 0, 0.3) 100%);
       border: 1px solid rgba(243, 156, 18, 0.5);
@@ -1055,9 +1083,9 @@
         <div class="kpi-sub">Modalidad regular del festival</div>
       </div>
       <div class="kpi-card">
-        <div class="kpi-label">Jerseys Adicionales</div>
+        <div class="kpi-label">Jerseys / T-Shirts</div>
         <div class="kpi-value" id="kpi-cr-jerseys">0</div>
-        <div class="kpi-sub">Add-on oficial (+ $100K COP)</div>
+        <div class="kpi-sub" id="kpi-cr-jerseys-sub">Incluidos VIP + Add-on oficial</div>
       </div>
       <div class="kpi-card success">
         <div class="kpi-label">Recaudado ePayco CR</div>
@@ -1261,11 +1289,22 @@
             <input type="text" id="filter-cr-search" placeholder="Buscar en Coffee Ride por Nombre, Cédula, Email, Factura, Acreditación..." oninput="AdminApp.applyFilters()">
           </div>
 
-          <!-- Filtro Modalidad Coffee Ride -->
+          <!-- Filtro Evento / Sede Coffee Ride -->
+          <select id="filter-cr-event" class="filter-select" onchange="AdminApp.onCoffeeRideEventChange()">
+            <option value="all">Todos los Eventos</option>
+            <option value="origen">Genesis Coffee Ride - El Origen (Quindío)</option>
+            <option value="arrieros">Genesis Coffee Ride - Arrieros (Antioquia)</option>
+          </select>
+
+          <!-- Filtro Modalidad Coffee Ride (Dinámico en cascada) -->
           <select id="filter-cr-option" class="filter-select" onchange="AdminApp.applyFilters()">
             <option value="all">Todas las Modalidades</option>
-            <option value="vip">Experiencia VIP</option>
-            <option value="standard">Inscripción Standard</option>
+            <option value="standard">Standard (Todas)</option>
+            <option value="vip">Experiencia VIP (Todas)</option>
+            <option value="origen-standard">Experiencia Origen Quindío</option>
+            <option value="origen-vip">Experiencia VIP Origen Quindío</option>
+            <option value="arrieros-standard">Experiencia Arrieros Antioquia</option>
+            <option value="arrieros-vip">Experiencia VIP Arrieros Antioquia</option>
           </select>
 
           <!-- Filtro Jersey Oficial Ciclista -->
@@ -1299,6 +1338,7 @@
               <tr>
                 <th>Acreditación / ID</th>
                 <th>Fecha Reg.</th>
+                <th>Evento / Sede</th>
                 <th>Modalidad Inscripción</th>
                 <th>Jersey Oficial Conmemorativo</th>
                 <th>Nombres</th>
@@ -1314,7 +1354,7 @@
             </thead>
             <tbody id="riders-table-body-coffee-ride">
               <tr>
-                <td colspan="13" style="text-align: center; padding: 40px; color: var(--text-muted);">
+                <td colspan="14" style="text-align: center; padding: 40px; color: var(--text-muted);">
                   Cargando inscripciones oficiales de Genesis Coffee Ride...
                 </td>
               </tr>
@@ -1552,7 +1592,8 @@
     <span id="toast-message">Operación realizada</span>
   </div>
 
-  <!-- SDK Supabase v2 & Cliente Oficial -->
+  <!-- Configuración de Eventos, SDK Supabase v2 & Cliente Oficial -->
+  <script src="../config/events-config.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="../supabase-client.js"></script>
 
@@ -1614,8 +1655,166 @@
       };
 
       // ==========================================
-      // CLASIFICACIÓN DE EVENTO
+      // CATÁLOGO OFICIAL GENESIS COFFEE RIDES & CLASIFICACIÓN
       // ==========================================
+      const GENESIS_EVENTS_CATALOG = {
+        origen: {
+          edition: 'origen',
+          slug: 'genesis',
+          shortLabel: 'El Origen (Quindío)',
+          fullLabel: 'Genesis Coffee Ride - El Origen (Quindío)',
+          officialName: 'Genesis Coffee Ride - El Origen',
+          sede: 'Quindío',
+          dates: '10 al 12 de febrero de 2027',
+          bannerMeta: '10 al 12 de febrero de 2027 • Quindío',
+          modalities: {
+            standard: {
+              key: 'origen-standard',
+              label: 'Experiencia Origen Quindío',
+              shortType: 'Standard',
+              price: 180000
+            },
+            vip: {
+              key: 'origen-vip',
+              label: 'Experiencia VIP Origen Quindío',
+              shortType: 'Experiencia VIP',
+              price: 750000
+            }
+          }
+        },
+        arrieros: {
+          edition: 'arrieros',
+          slug: 'genesis-arrieros',
+          shortLabel: 'Arrieros (Antioquia)',
+          fullLabel: 'Genesis Coffee Ride - Arrieros (Antioquia)',
+          officialName: 'Genesis Coffee Ride - Arrieros',
+          sede: 'Antioquia',
+          dates: '13 y 14 de febrero de 2027',
+          bannerMeta: '13 y 14 de febrero de 2027 • Antioquia',
+          modalities: {
+            standard: {
+              key: 'arrieros-standard',
+              label: 'Experiencia Arrieros Antioquia',
+              shortType: 'Standard',
+              price: 180000
+            },
+            vip: {
+              key: 'arrieros-vip',
+              label: 'Experiencia VIP Arrieros Antioquia',
+              shortType: 'Experiencia VIP',
+              price: 550000
+            }
+          }
+        }
+      };
+
+      const normalizeText = (val) => {
+        if (!val) return '';
+        return String(val)
+          .normalize('NFD')
+          .replace(/[\u0300-\u036f]/g, '')
+          .toLowerCase()
+          .trim();
+      };
+
+      /**
+       * Clasifica de forma segura cualquier registro (nuevo o heredado) de Genesis Coffee Ride
+       * inspeccionando evento, categoria, modalidad, datos_adicionales y valor_pagado.
+       */
+      const classifyCoffeeRideRecord = (source = {}) => {
+        const extra = (source.datos_adicionales && typeof source.datos_adicionales === 'object')
+          ? source.datos_adicionales
+          : ((source.datosAdicionales && typeof source.datosAdicionales === 'object') ? source.datosAdicionales : {});
+
+        const explicitSlug = normalizeText(source.eventSlug || extra.eventSlug || '');
+        const explicitEdition = normalizeText(source.edition || source.genesisEdition || extra.edition || extra.genesisEdition || '');
+
+        const combinedText = [
+          source.evento,
+          source.event,
+          source.eventTitle,
+          source.tituloEvento,
+          source.categoria,
+          source.category,
+          source.categoryId,
+          source.categoryName,
+          source.modalidad,
+          source.routeName,
+          source.lugar,
+          extra.lugar,
+          extra.tituloEvento,
+          extra.eventTitle,
+          extra.experiencia,
+          extra.categoria,
+          extra.routeName
+        ].map(normalizeText).filter(Boolean).join(' ');
+
+        const modalitySignals = [
+          source.route,
+          source.genesisOption,
+          source.categoria,
+          source.category,
+          source.categoryId,
+          source.categoryName,
+          source.modalidad,
+          source.routeName,
+          extra.genesisOption,
+          extra.experiencia,
+          extra.modalidad
+        ].map(normalizeText).filter(Boolean).join(' ');
+
+        const paidAmount = parseFloat(source.valor_pagado ?? source.totalAmount ?? source.baseAmount ?? 0) || 0;
+
+        // 1. Determinar sede / edición ('origen' vs 'arrieros')
+        let edition = 'origen';
+        if (
+          explicitSlug === 'genesis-arrieros' ||
+          explicitEdition === 'arrieros' ||
+          combinedText.includes('arriero') ||
+          combinedText.includes('antioquia')
+        ) {
+          edition = 'arrieros';
+        } else if (
+          explicitSlug === 'genesis' ||
+          explicitEdition === 'origen' ||
+          combinedText.includes('origen') ||
+          combinedText.includes('quindio')
+        ) {
+          edition = 'origen';
+        } else if (paidAmount === 550000) {
+          // Tarifa única histórica de Experiencia VIP Arrieros Antioquia ($550.000)
+          edition = 'arrieros';
+        }
+
+        // 2. Determinar modalidad ('vip' vs 'standard')
+        const isVip = (
+          modalitySignals.includes('vip') ||
+          source.isVip === true ||
+          extra.isVip === true ||
+          paidAmount === 550000 ||
+          paidAmount === 750000 ||
+          paidAmount === 650000 ||
+          paidAmount === 850000
+        );
+
+        const cfg = GENESIS_EVENTS_CATALOG[edition] || GENESIS_EVENTS_CATALOG.origen;
+        const modCfg = isVip ? cfg.modalities.vip : cfg.modalities.standard;
+
+        return {
+          crEdition: cfg.edition,
+          crEventSlug: cfg.slug,
+          crEventShort: cfg.shortLabel,
+          crEventFull: cfg.fullLabel,
+          crEventOfficial: cfg.officialName,
+          crSede: cfg.sede,
+          crOption: isVip ? 'vip' : 'standard',
+          crModalityKey: modCfg.key,
+          crModalityExact: modCfg.label,
+          crModalityShort: modCfg.shortType,
+          crOfficialPrice: modCfg.price
+        };
+      };
+
       const classifyEvent = (order) => {
         if (order.event === 'junior' || order.route === 'junior' || (order.category && order.category.startsWith('junior-'))) {
           return 'junior';
@@ -1671,12 +1870,25 @@
             const groupedByRef = {};
 
             sbData.forEach(row => {
-              const evLower = (row.evento || '').toLowerCase();
-              const isCR = evLower.includes('genesis') || evLower.includes('coffee');
-              const isJr = evLower.includes('junior');
+              const evLower = normalizeText(row.evento || '');
+              const catLower = normalizeText(row.categoria || '');
+              const extra = (row.datos_adicionales && typeof row.datos_adicionales === 'object') ? row.datos_adicionales : {};
+              const isCR = (
+                evLower.includes('genesis') ||
+                evLower.includes('coffee') ||
+                evLower.includes('origen') ||
+                evLower.includes('arriero') ||
+                catLower.includes('origen') ||
+                catLower.includes('arriero') ||
+                catLower.includes('vip') ||
+                catLower === 'standard' ||
+                Boolean(extra.genesisOption)
+              );
+              const isJr = !isCR && evLower.includes('junior');
               const ev = isCR ? 'coffee-ride' : (isJr ? 'junior' : 'gran-fondo');
-              const catLower = (row.categoria || '').toLowerCase();
-              const isVIP = isCR && (catLower.includes('vip') || (row.datos_adicionales && row.datos_adicionales.genesisOption === 'vip'));
+
+              const crMeta = isCR ? classifyCoffeeRideRecord(row) : null;
+              const isVIP = isCR && crMeta.crOption === 'vip';
               const hasJersey = isVIP || Boolean(row.talla_jersey && !row.talla_jersey.toLowerCase().includes('no') && !row.talla_jersey.toLowerCase().includes('solicitado'));
 
               const nombres = (row.nombres || '').trim();
@@ -1692,20 +1904,20 @@
                 fullName,
                 docType: row.tipo_documento || 'CC',
                 docNumber: row.numero_documento || '',
-                birthDate: (row.datos_adicionales && row.datos_adicionales.birthDate) || '',
-                gender: (row.datos_adicionales && row.datos_adicionales.gender) || (catLower.includes('fem') ? 'F' : 'M'),
+                birthDate: extra.birthDate || '',
+                gender: extra.gender || (catLower.includes('fem') ? 'F' : 'M'),
                 bloodType: row.tipo_sangre || '',
                 phone: row.telefono || '',
                 email: row.email || '',
                 country: row.pais || 'Colombia',
-                department: (row.datos_adicionales && row.datos_adicionales.department) || '',
+                department: extra.department || '',
                 city: row.ciudad || '',
                 eps: row.eps_seguro || '',
                 emergencyContactName: row.contacto_emergencia || '',
                 emergencyContactPhone: row.telefono_emergencia || '',
-                medicalNotes: (row.datos_adicionales && row.datos_adicionales.medicalNotes) || 'Ninguna',
+                medicalNotes: extra.medicalNotes || 'Ninguna',
                 jerseySize: row.talla_jersey || '',
-                dorsalNumber: (row.datos_adicionales && row.datos_adicionales.dorsalNumber) || '',
+                dorsalNumber: extra.dorsalNumber || '',
                 registrationId: row.referencia_pago,
 
                 orderEvent: ev,
@@ -1713,9 +1925,9 @@
                 orderRef: row.epayco_ref || 'N/A',
                 orderDate: row.created_at,
                 orderRoute: isVIP ? 'vip' : (catLower.includes('macchiato') ? 'macchiato' : (catLower.includes('espresso') ? 'espresso' : 'standard')),
-                orderRouteName: row.categoria || (isVIP ? 'Experiencia VIP' : 'Standard'),
+                orderRouteName: isCR ? crMeta.crModalityExact : (row.categoria || 'Gran Fondo'),
                 orderCategory: row.categoria,
-                orderCategoryName: row.categoria,
+                orderCategoryName: isCR ? crMeta.crModalityExact : row.categoria,
                 orderPaymentType: isCourtesy ? 'COURTESY' : 'EPAYCO',
                 orderPaymentState: state,
                 orderTotalPaid: parseFloat(row.valor_pagado) || 0,
@@ -1724,11 +1936,19 @@
                 orderDiscountPercent: isCourtesy ? 100 : 0,
                 payerEmail: row.email,
                 payerPhone: row.telefono,
-                participantIndex: (row.datos_adicionales && row.datos_adicionales.participantIndex) || 1,
+                participantIndex: extra.participantIndex || 1,
                 totalInOrder: 1,
                 orderTeamName: row.nombre_equipo || null,
 
+                crEdition: isCR ? crMeta.crEdition : null,
+                crEventSlug: isCR ? crMeta.crEventSlug : null,
+                crEventShort: isCR ? crMeta.crEventShort : null,
+                crEventFull: isCR ? crMeta.crEventFull : null,
+                crEventOfficial: isCR ? crMeta.crEventOfficial : null,
+                crSede: isCR ? crMeta.crSede : null,
                 crOption: isVIP ? 'vip' : 'standard',
+                crModalityKey: isCR ? crMeta.crModalityKey : null,
+                crModalityExact: isCR ? crMeta.crModalityExact : null,
                 crHasJersey: hasJersey,
                 crJerseyType: isVIP ? 'vip_included' : (hasJersey ? 'addon' : 'none'),
                 crJerseySize: row.talla_jersey || (hasJersey ? 'Por asignar' : 'No solicitado'),
@@ -1786,7 +2006,8 @@
                 const apellidos = p.apellidos || (p.fullName ? p.fullName.trim().split(/\s+/).slice(-1).join(' ') : '');
                 const fullName = p.fullName || `${nombres} ${apellidos}`.trim();
                 const isCR = ev === 'coffee-ride';
-                const isVIP = isCR && (order.route === 'vip' || order.genesisOption === 'vip' || (order.categoryName && order.categoryName.toLowerCase().includes('vip')));
+                const crMeta = isCR ? classifyCoffeeRideRecord(order) : null;
+                const isVIP = isCR && crMeta.crOption === 'vip';
                 const hasJersey = isVIP || Boolean(order.hasJersey || order.includeJersey || p.hasJersey || (p.jerseySize && !p.jerseySize.toLowerCase().includes('no')));
                 let jerseyType = 'none';
                 if (isVIP) jerseyType = 'vip_included';
@@ -1802,9 +2023,9 @@
                   orderRef: order.refPayco,
                   orderDate: order.paymentDate || order.createdAt,
                   orderRoute: order.route,
-                  orderRouteName: order.routeName || (ev === 'coffee-ride' ? (isVIP ? 'Experiencia VIP' : 'Inscripción Standard') : (order.route === 'macchiato' ? 'Reto Macchiato (127 km)' : 'Reto Espresso (115 km)')),
+                  orderRouteName: isCR ? crMeta.crModalityExact : (order.routeName || (order.route === 'macchiato' ? 'Reto Macchiato (127 km)' : 'Reto Espresso (115 km)')),
                   orderCategory: order.category || order.categoryId,
-                  orderCategoryName: order.categoryName || (ev === 'coffee-ride' ? (isVIP ? 'Experiencia VIP' : 'Inscripción Standard') : order.category),
+                  orderCategoryName: isCR ? crMeta.crModalityExact : (order.categoryName || order.category),
                   orderPaymentType: order.paymentType || (order.totalAmount === 0 ? 'COURTESY' : 'EPAYCO'),
                   orderPaymentState: (order.paymentType === 'COURTESY' || order.totalAmount === 0 || order.status === 'CONFIRMED') ? 'APROBADA' : 'PENDIENTE',
                   orderTotalPaid: order.totalAmount,
@@ -1816,7 +2037,15 @@
                   participantIndex: idx + 1,
                   totalInOrder: participants.length,
                   orderTeamName: order.teamName || p.teamName || null,
+                  crEdition: isCR ? crMeta.crEdition : null,
+                  crEventSlug: isCR ? crMeta.crEventSlug : null,
+                  crEventShort: isCR ? crMeta.crEventShort : null,
+                  crEventFull: isCR ? crMeta.crEventFull : null,
+                  crEventOfficial: isCR ? crMeta.crEventOfficial : null,
+                  crSede: isCR ? crMeta.crSede : null,
                   crOption: isVIP ? 'vip' : 'standard',
+                  crModalityKey: isCR ? crMeta.crModalityKey : null,
+                  crModalityExact: isCR ? crMeta.crModalityExact : null,
                   crHasJersey: hasJersey,
                   crJerseyType: jerseyType,
                   crJerseySize: p.jerseySize || (hasJersey ? 'Por asignar' : 'No solicitado')
@@ -1887,27 +2116,132 @@
         document.getElementById('kpi-gf-revenue').textContent = formatCOP(gfRevenue);
         document.getElementById('kpi-gf-revenue-count').textContent = `${gfRevenueCount} órdenes pagadas`;
 
-        // 2. KPIs Coffee Ride
-        const crVip = crRiders.filter(r => r.crOption === 'vip').length;
-        const crStandard = crRiders.filter(r => r.crOption === 'standard').length;
-        const crJerseys = crRiders.filter(r => r.crJerseyType === 'addon').length;
-        const crCourtesy = crRiders.filter(r => r.orderPaymentType === 'COURTESY' || r.orderDiscountPercent === 100).length;
-        const crOrders = rawRegistrations.filter(o => (o.event || classifyEvent(o)) === 'coffee-ride');
-        const crRevenue = crOrders.filter(o => o.paymentType !== 'COURTESY' && o.totalAmount > 0).reduce((s, o) => s + (o.totalAmount || 0), 0);
-        const crRevenueCount = crOrders.filter(o => o.paymentType !== 'COURTESY' && o.totalAmount > 0).length;
-
-        document.getElementById('kpi-cr-total').textContent = crRiders.length;
-        document.getElementById('kpi-cr-vip').textContent = crVip;
-        document.getElementById('kpi-cr-standard').textContent = crStandard;
-        document.getElementById('kpi-cr-jerseys').textContent = crJerseys;
-        document.getElementById('kpi-cr-courtesy').textContent = crCourtesy;
-        document.getElementById('kpi-cr-revenue').textContent = formatCOP(crRevenue);
-        document.getElementById('kpi-cr-revenue-count').textContent = `${crRevenueCount} órdenes pagadas`;
+        // 2. KPIs Coffee Ride (respetan el filtro de evento/sede seleccionado)
+        updateCoffeeRideKPIsAndBanner();
 
         // 3. KPIs Junior
         document.getElementById('kpi-jr-total').textContent = jrRiders.length;
 
         updateTabBadges();
+      };
+
+      const updateCoffeeRideKPIsAndBanner = () => {
+        const selectedCrEvent = document.getElementById('filter-cr-event')?.value || 'all';
+        const allCrRiders = flattenedRiders.filter(r => r.orderEvent === 'coffee-ride');
+        const scopedRiders = selectedCrEvent === 'all'
+          ? allCrRiders
+          : allCrRiders.filter(r => r.crEdition === selectedCrEvent);
+
+        const crVip = scopedRiders.filter(r => r.crOption === 'vip').length;
+        const crStandard = scopedRiders.filter(r => r.crOption === 'standard').length;
+        const crJerseysAddon = scopedRiders.filter(r => r.crJerseyType === 'addon').length;
+        const crJerseysTotal = scopedRiders.filter(r => r.crHasJersey).length;
+        const crCourtesy = scopedRiders.filter(r => r.orderPaymentType === 'COURTESY' || r.orderDiscountPercent === 100).length;
+
+        // Calcular recaudo único por factura dentro del subconjunto de evento
+        const paidOrdersMap = new Map();
+        scopedRiders.forEach(r => {
+          const isCourtesy = r.orderPaymentType === 'COURTESY' || r.orderDiscountPercent === 100;
+          const amount = parseFloat(r.orderTotalPaid) || 0;
+          if (!isCourtesy && amount > 0 && r.orderInvoice && !paidOrdersMap.has(r.orderInvoice)) {
+            paidOrdersMap.set(r.orderInvoice, amount);
+          }
+        });
+        let crRevenue = 0;
+        paidOrdersMap.forEach(val => { crRevenue += val; });
+        const crRevenueCount = paidOrdersMap.size;
+
+        const elTotal = document.getElementById('kpi-cr-total');
+        const elVip = document.getElementById('kpi-cr-vip');
+        const elStd = document.getElementById('kpi-cr-standard');
+        const elJerseys = document.getElementById('kpi-cr-jerseys');
+        const elJerseysSub = document.getElementById('kpi-cr-jerseys-sub');
+        const elCourtesy = document.getElementById('kpi-cr-courtesy');
+        const elRev = document.getElementById('kpi-cr-revenue');
+        const elRevCount = document.getElementById('kpi-cr-revenue-count');
+
+        if (elTotal) elTotal.textContent = scopedRiders.length;
+        if (elVip) elVip.textContent = crVip;
+        if (elStd) elStd.textContent = crStandard;
+        if (elJerseys) elJerseys.textContent = crJerseysTotal;
+        if (elJerseysSub) elJerseysSub.textContent = `${crVip} VIP incluidos + ${crJerseysAddon} add-on`;
+        if (elCourtesy) elCourtesy.textContent = crCourtesy;
+        if (elRev) elRev.textContent = formatCOP(crRevenue);
+        if (elRevCount) elRevCount.textContent = `${crRevenueCount} órdenes pagadas`;
+
+        // Actualizar banner superior si estamos en la pestaña de Coffee Ride
+        if (currentEvent === 'coffee-ride') {
+          const bannerTitle = document.getElementById('context-banner-title');
+          const bannerDesc = document.getElementById('context-banner-desc');
+          const bannerStatus = document.getElementById('context-banner-status');
+          const bannerMeta = document.getElementById('context-banner-meta');
+
+          if (bannerStatus) {
+            bannerStatus.className = 'context-pill context-pill-active';
+            bannerStatus.textContent = 'Lanzamiento Abierto';
+          }
+
+          if (selectedCrEvent === 'origen') {
+            if (bannerTitle) bannerTitle.textContent = 'Genesis Coffee Ride - El Origen (Quindío)';
+            if (bannerDesc) bannerDesc.textContent = '• Experiencia Origen Quindío ($180K) & VIP ($750K)';
+            if (bannerMeta) bannerMeta.textContent = '10 al 12 de febrero de 2027 • Quindío';
+          } else if (selectedCrEvent === 'arrieros') {
+            if (bannerTitle) bannerTitle.textContent = 'Genesis Coffee Ride - Arrieros (Antioquia)';
+            if (bannerDesc) bannerDesc.textContent = '• Experiencia Arrieros Antioquia ($180K) & VIP ($550K)';
+            if (bannerMeta) bannerMeta.textContent = '13 y 14 de febrero de 2027 • Antioquia';
+          } else {
+            if (bannerTitle) bannerTitle.textContent = 'Genesis Coffee Ride 2027 (Todos los Eventos)';
+            if (bannerDesc) bannerDesc.textContent = '• El Origen (Quindío) & Arrieros (Antioquia)';
+            if (bannerMeta) bannerMeta.textContent = '10-12 Feb (Quindío) • 13-14 Feb (Antioquia) • 2027';
+          }
+        }
+      };
+
+      const updateCoffeeRideModalityDropdown = () => {
+        const eventSelect = document.getElementById('filter-cr-event');
+        const optionSelect = document.getElementById('filter-cr-option');
+        if (!eventSelect || !optionSelect) return;
+
+        const selectedEvent = eventSelect.value || 'all';
+        const previousOption = optionSelect.value || 'all';
+
+        let options = [];
+        if (selectedEvent === 'origen') {
+          options = [
+            { value: 'all', label: 'Todas las Modalidades' },
+            { value: 'origen-standard', label: 'Experiencia Origen Quindío (Standard)' },
+            { value: 'origen-vip', label: 'Experiencia VIP Origen Quindío (VIP)' }
+          ];
+        } else if (selectedEvent === 'arrieros') {
+          options = [
+            { value: 'all', label: 'Todas las Modalidades' },
+            { value: 'arrieros-standard', label: 'Experiencia Arrieros Antioquia (Standard)' },
+            { value: 'arrieros-vip', label: 'Experiencia VIP Arrieros Antioquia (VIP)' }
+          ];
+        } else {
+          options = [
+            { value: 'all', label: 'Todas las Modalidades' },
+            { value: 'standard', label: 'Standard (Todas)' },
+            { value: 'vip', label: 'Experiencia VIP (Todas)' },
+            { value: 'origen-standard', label: 'Experiencia Origen Quindío' },
+            { value: 'origen-vip', label: 'Experiencia VIP Origen Quindío' },
+            { value: 'arrieros-standard', label: 'Experiencia Arrieros Antioquia' },
+            { value: 'arrieros-vip', label: 'Experiencia VIP Arrieros Antioquia' }
+          ];
+        }
+
+        optionSelect.innerHTML = options
+          .map(o => `<option value="${o.value}">${o.label}</option>`)
+          .join('');
+
+        const stillValid = options.some(o => o.value === previousOption);
+        optionSelect.value = stillValid ? previousOption : 'all';
+      };
+
+      const onCoffeeRideEventChange = () => {
+        updateCoffeeRideModalityDropdown();
+        updateCoffeeRideKPIsAndBanner();
+        applyFilters();
       };
 
       const updateTabBadges = () => {
@@ -1947,11 +2281,7 @@
           bannerStatus.textContent = 'Inscripciones Oficiales';
           bannerMeta.textContent = 'Quindío, Colombia • Febrero 2027';
         } else if (eventKey === 'coffee-ride') {
-          bannerTitle.textContent = 'Genesis Coffee Ride 2027';
-          bannerDesc.textContent = '• Experiencia Fundacional Coffee & Cycling';
-          bannerStatus.className = 'context-pill context-pill-active';
-          bannerStatus.textContent = 'Lanzamiento Abierto';
-          bannerMeta.textContent = '12 - 14 Febrero 2027 • Quindío';
+          updateCoffeeRideKPIsAndBanner();
         } else {
           bannerTitle.textContent = 'Tour del Café Junior';
           bannerDesc.textContent = '• Semillero Infantil & Juvenil Oficial';
@@ -2084,6 +2414,7 @@
 
       const applyCoffeeRideFilters = () => {
         const search = (document.getElementById('filter-cr-search')?.value || '').toLowerCase().trim();
+        const eventEdition = document.getElementById('filter-cr-event')?.value || 'all';
         const option = document.getElementById('filter-cr-option')?.value || 'all';
         const jersey = document.getElementById('filter-cr-jersey')?.value || 'all';
         const payment = document.getElementById('filter-cr-payment')?.value || 'all';
@@ -2091,7 +2422,15 @@
         const baseRiders = flattenedRiders.filter(r => r.orderEvent === 'coffee-ride');
 
         crFilteredRiders = baseRiders.filter(r => {
-          if (option !== 'all' && r.crOption !== option) return false;
+          if (eventEdition !== 'all' && r.crEdition !== eventEdition) return false;
+
+          if (option !== 'all') {
+            if (option === 'vip' || option === 'standard') {
+              if (r.crOption !== option) return false;
+            } else if (r.crModalityKey !== option) {
+              return false;
+            }
+          }
 
           if (jersey === 'with-jersey' && !r.crHasJersey) return false;
           if (jersey === 'without-jersey' && r.crHasJersey) return false;
@@ -2114,7 +2453,9 @@
             const matchDorsal = (r.dorsalNumber || '').toLowerCase().includes(search);
             const matchInvoice = (r.orderInvoice || '').toLowerCase().includes(search);
             const matchRef = (r.orderRef || '').toLowerCase().includes(search);
-            if (!matchName && !matchNombres && !matchApellidos && !matchDoc && !matchEmail && !matchDorsal && !matchInvoice && !matchRef) return false;
+            const matchEvent = (r.crEventFull || '').toLowerCase().includes(search) || (r.crEventShort || '').toLowerCase().includes(search);
+            const matchModality = (r.crModalityExact || '').toLowerCase().includes(search);
+            if (!matchName && !matchNombres && !matchApellidos && !matchDoc && !matchEmail && !matchDorsal && !matchInvoice && !matchRef && !matchEvent && !matchModality) return false;
           }
 
           return true;
@@ -2234,7 +2575,7 @@
         if (riders.length === 0) {
           tbody.innerHTML = `
             <tr>
-              <td colspan="12" style="text-align: center; padding: 40px; color: var(--text-muted);">
+              <td colspan="14" style="text-align: center; padding: 40px; color: var(--text-muted);">
                 No se encontraron participantes de Genesis Coffee Ride con los filtros seleccionados.
               </td>
             </tr>
@@ -2243,10 +2584,18 @@
         }
 
         tbody.innerHTML = riders.map((r, i) => {
+          const isArrieros = r.crEdition === 'arrieros';
+          const sedeBadge = isArrieros
+            ? `<span class="badge-sede-arrieros">⛰️ Arrieros (Antioquia)</span>`
+            : `<span class="badge-sede-origen">🌿 El Origen (Quindío)</span>`;
+
           const isVip = r.crOption === 'vip';
           const optionBadge = isVip
             ? `<span class="badge-cr-vip">👑 Experiencia VIP</span>`
             : `<span class="badge-cr-standard">☕ Standard</span>`;
+          const exactModalitySub = r.crModalityExact
+            ? `<div style="font-size: 11px; color: var(--text-muted); margin-top: 4px; white-space: nowrap;">${r.crModalityExact}</div>`
+            : '';
 
           // Badge de Jersey Oficial adaptado a Coffee Ride
           let jerseyBadge = '';
@@ -2284,7 +2633,11 @@
                 ${regDate}
               </td>
               <td>
+                ${sedeBadge}
+              </td>
+              <td>
                 ${optionBadge}
+                ${exactModalitySub}
               </td>
               <td>
                 ${jerseyBadge}
@@ -2342,7 +2695,7 @@
 
         document.getElementById('modal-rider-name').textContent = `${r.nombres || ''} ${r.apellidos || ''}`.trim() || r.fullName;
         document.getElementById('modal-rider-dorsal').textContent = isCoffeeRide 
-          ? `Genesis Coffee Ride • ${r.crOption === 'vip' ? 'Experiencia VIP' : 'Inscripción Standard'} • ID: ${r.dorsalNumber || r.registrationId}`
+          ? `${r.crEventFull || 'Genesis Coffee Ride'} • ${r.crModalityExact || (r.crOption === 'vip' ? 'Experiencia VIP' : 'Inscripción Standard')} • ID: ${r.dorsalNumber || r.registrationId}`
           : `Dorsal Oficial: ${r.dorsalNumber || 'N/A'} • ${r.orderRouteName}`;
 
         const isCourtesy = r.orderPaymentType === 'COURTESY' || r.orderDiscountPercent === 100;
@@ -2351,10 +2704,12 @@
         if (isCoffeeRide) {
           eventSpecificHtml = `
             <div style="background: rgba(211, 84, 0, 0.08); border: 1px solid var(--border-accent); border-radius: 8px; padding: 14px; margin-bottom: 16px;">
-              <h4 style="font-size: 13px; color: var(--accent-hover); text-transform: uppercase; margin-bottom: 8px;">☕ Modalidad Genesis Coffee Ride</h4>
+              <h4 style="font-size: 13px; color: var(--accent-hover); text-transform: uppercase; margin-bottom: 8px;">☕ Evento &amp; Modalidad Genesis Coffee Ride</h4>
               <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px;">
-                <div><strong>Modalidad Elegida:</strong> <span style="color: #fff; font-weight: 700;">${r.crOption === 'vip' ? '👑 Experiencia VIP' : 'Inscripción Standard'}</span></div>
-                <div><strong>Jersey Oficial by Hincapie:</strong> <span style="color: #2ecc71; font-weight: 700;">${r.crOption === 'vip' ? 'Incluido en Paquete VIP' : (r.crHasJersey ? 'Add-on Seleccionado (+ $100K COP)' : 'No solicitado')}</span></div>
+                <div><strong>Evento / Sede:</strong> <span style="color: #fff; font-weight: 700;">${r.crEventFull || 'Genesis Coffee Ride'}</span></div>
+                <div><strong>Modalidad Exacta:</strong> <span style="color: #fff; font-weight: 700;">${r.crModalityExact || (r.crOption === 'vip' ? 'Experiencia VIP' : 'Inscripción Standard')}</span></div>
+                <div><strong>Tipo de Inscripción:</strong> <span style="color: var(--accent-hover); font-weight: 700;">${r.crOption === 'vip' ? '👑 Experiencia VIP' : '☕ Standard'}</span></div>
+                <div><strong>Jersey / T-Shirt Oficial:</strong> <span style="color: #2ecc71; font-weight: 700;">${r.crOption === 'vip' ? 'Incluido en Paquete VIP' : (r.crHasJersey ? 'Add-on Seleccionado (+ $100K COP)' : 'No solicitado')}</span></div>
                 <div><strong>Talla Seleccionada:</strong> <span style="color: var(--accent-hover); font-weight: 700;">${r.crJerseySize || 'N/A'}</span></div>
                 <div><strong>Beneficios Festival:</strong> <span style="color: var(--text-muted);">${r.crOption === 'vip' ? 'Acceso Lounge, Catación VIP & Cena' : 'Ruta Festival & Acreditación'}</span></div>
               </div>
@@ -2427,8 +2782,9 @@
           'Cupón Aplicado',
           'Descuento %',
           'Fecha Registro',
-          'Evento Deportivo',
-          'Modalidad (VIP / Standard)',
+          'Evento / Sede',
+          'Modalidad Exacta',
+          'Tipo Modalidad (VIP / Standard)',
           'Jersey Oficial',
           'Talla Jersey',
           'Nombres',
@@ -2502,8 +2858,9 @@
               escapeCSV(r.orderCoupon || 'Ninguno'),
               escapeCSV(r.orderDiscountPercent || 0),
               escapeCSV(r.orderDate || ''),
-              escapeCSV('Genesis Coffee Ride'),
-              escapeCSV(r.crOption === 'vip' ? 'Experiencia VIP' : 'Inscripción Standard'),
+              escapeCSV(r.crEventFull || 'Genesis Coffee Ride - El Origen (Quindío)'),
+              escapeCSV(r.crModalityExact || (r.crOption === 'vip' ? 'Experiencia VIP' : 'Inscripción Standard')),
+              escapeCSV(r.crOption === 'vip' ? 'Experiencia VIP' : 'Standard'),
               escapeCSV(r.crOption === 'vip' ? 'Incluido en VIP' : (r.crHasJersey ? 'Add-on Pagado (+ $100K COP)' : 'No solicitado')),
               escapeCSV(r.crJerseySize || 'N/A'),
               escapeCSV(r.nombres || ''),
@@ -2627,8 +2984,10 @@
             'Referencia Pago',
             'Estado Pago',
             'Referencia ePayco',
-            'Evento',
-            'Categoría',
+            'Evento / Sede',
+            'Modalidad Exacta',
+            'Evento (Original)',
+            'Categoría (Original)',
             'Modalidad',
             'Nombre Equipo',
             'Nombres',
@@ -2656,32 +3015,54 @@
             return `"${str}"`;
           };
 
-          const rows = data.map(r => [
-            escapeCSV(r.referencia_pago || ''),
-            escapeCSV(r.estado_pago || 'PENDIENTE'),
-            escapeCSV(r.epayco_ref || 'N/A'),
-            escapeCSV(r.evento || ''),
-            escapeCSV(r.categoria || ''),
-            escapeCSV(r.modalidad || 'Individual'),
-            escapeCSV(r.nombre_equipo || ''),
-            escapeCSV(r.nombres || ''),
-            escapeCSV(r.apellidos || ''),
-            escapeCSV(r.tipo_documento || 'CC'),
-            escapeCSV(r.numero_documento || ''),
-            escapeCSV(r.email || ''),
-            escapeCSV(r.telefono || ''),
-            escapeCSV(r.ciudad || ''),
-            escapeCSV(r.pais || 'Colombia'),
-            escapeCSV(r.talla_jersey || 'N/A'),
-            escapeCSV(r.eps_seguro || ''),
-            escapeCSV(r.tipo_sangre || ''),
-            escapeCSV(r.contacto_emergencia || ''),
-            escapeCSV(r.telefono_emergencia || ''),
-            escapeCSV(r.cupon_aplicado || 'Ninguno'),
-            escapeCSV(r.cupon_generado_gf2028 || ''),
-            escapeCSV(r.valor_pagado || 0),
-            escapeCSV(r.created_at || '')
-          ]);
+          const rows = data.map(r => {
+            const evLower = normalizeText(r.evento || '');
+            const catLower = normalizeText(r.categoria || '');
+            const extra = (r.datos_adicionales && typeof r.datos_adicionales === 'object') ? r.datos_adicionales : {};
+            const isCR = (
+              evLower.includes('genesis') ||
+              evLower.includes('coffee') ||
+              evLower.includes('origen') ||
+              evLower.includes('arriero') ||
+              catLower.includes('origen') ||
+              catLower.includes('arriero') ||
+              catLower.includes('vip') ||
+              catLower === 'standard' ||
+              Boolean(extra.genesisOption)
+            );
+            const crMeta = isCR ? classifyCoffeeRideRecord(r) : null;
+            const eventoSede = isCR ? crMeta.crEventFull : (r.evento || 'Tour del Café Gran Fondo');
+            const modalidadExacta = isCR ? crMeta.crModalityExact : (r.categoria || r.modalidad || 'Gran Fondo');
+
+            return [
+              escapeCSV(r.referencia_pago || ''),
+              escapeCSV(r.estado_pago || 'PENDIENTE'),
+              escapeCSV(r.epayco_ref || 'N/A'),
+              escapeCSV(eventoSede),
+              escapeCSV(modalidadExacta),
+              escapeCSV(r.evento || ''),
+              escapeCSV(r.categoria || ''),
+              escapeCSV(r.modalidad || 'Individual'),
+              escapeCSV(r.nombre_equipo || ''),
+              escapeCSV(r.nombres || ''),
+              escapeCSV(r.apellidos || ''),
+              escapeCSV(r.tipo_documento || 'CC'),
+              escapeCSV(r.numero_documento || ''),
+              escapeCSV(r.email || ''),
+              escapeCSV(r.telefono || ''),
+              escapeCSV(r.ciudad || ''),
+              escapeCSV(r.pais || 'Colombia'),
+              escapeCSV(r.talla_jersey || 'N/A'),
+              escapeCSV(r.eps_seguro || ''),
+              escapeCSV(r.tipo_sangre || ''),
+              escapeCSV(r.contacto_emergencia || ''),
+              escapeCSV(r.telefono_emergencia || ''),
+              escapeCSV(r.cupon_aplicado || 'Ninguno'),
+              escapeCSV(r.cupon_generado_gf2028 || ''),
+              escapeCSV(r.valor_pagado || 0),
+              escapeCSV(r.created_at || '')
+            ];
+          });
 
           const csvContent = '\uFEFF' + [
             headers.map(escapeCSV).join(';'),
@@ -2910,6 +3291,7 @@
         refreshAllData,
         switchEvent,
         switchTab,
+        onCoffeeRideEventChange,
         applyFilters,
         openRiderModal,
         closeRiderModal,
